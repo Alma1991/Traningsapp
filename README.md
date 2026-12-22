@@ -1,4 +1,4 @@
-# FORMA
+# FORMA v0.2.0
 
 Fristående, mobilanpassad träningsapp med React, TypeScript och Vite. All användardata lagras i IndexedDB. Inga externa API:er, konton, molntjänster, webbtypsnitt eller analysverktyg används.
 
@@ -15,15 +15,33 @@ npm run dev
 
 - Egna övningar, träningsmallar och veckodagar för schemaläggning.
 - Fritt pass eller start från mall. Registrera och ta bort set med vikt och repetitioner.
-- Pågående pass sparas vid varje ändring och kan återupptas efter omladdning.
+- Pågående pass med timer, markerad övning och framsteg. Registrerade set och vald övning sparas lokalt.
+- Löpning med distans, tid och automatiskt beräknat snittempo.
+- Bekräftelse innan ett pågående pass avbryts eller ett avslutat pass tas bort.
 - Historik, träningsvolym och tyngsta registrerade vikt per övning.
 - JSON-export och validerad import under Inställningar. Import ersätter nuvarande data efter bekräftelse.
 
 Startsidan visar verklig data, utan påhittade träningsresultat. Ett litet övningsbibliotek finns från början. Data hör till webbläsarens origin: samma adress och port krävs för att se samma data. Exportera innan adress, webbläsare eller enhet byts.
 
+## Nytt i v0.2.0
+
+### Registrera löpning
+
+Välj **Starta ett pass → Registrera löpning** eller **Historik → Registrera löpning**. Ange kilometer med komma eller punkt och tid i hela timmar, minuter och sekunder. Tomma tidsfält räknas som noll. Minuter och sekunder ska vara 0–59. Snittempot visas i min/km, avrundat till närmaste sekund. Exempelvis ger 12,5 km på 01:02:30 ett tempo på 5:00 min/km.
+
+När du sparar räknas klockslaget som sluttid. Löpningen visas i historiken, bland de senaste passen och i veckans statistik. Styrkerekord och viktvolym påverkas inte. Du kan registrera en löpning via Historik även under ett pågående styrkepass.
+
+### Följ och avbryt ett pass
+
+Välj övning i menyn eller tryck på den i listan. **Övning 3 av 7** visar din position. Stapeln visar registrerade set upp till varje övnings mål. För övningar utan setmål räknas det första setet. I ett fritt pass ingår bara övningar som valts för passet eller har registrerade set. Timern räknar från den sparade starttiden och inkluderar tid i bakgrunden. Välj **Fortsätt passet** efter omladdning.
+
+Välj **Avbryt pass** för att kasta ett pågående pass. För ett sparat resultat väljer du **Historik → öppna passet → Ta bort pass**. Båda åtgärderna kräver bekräftelse och går inte att ångra. Mallar och övningar finns kvar. Statistik och rekord uppdateras. Ett borttaget programpass blir ogjort i just den omgång där det registrerades.
+
+IndexedDB och säkerhetskopior behåller formatversion 1. Löpning lagras i ett valfritt fält `running` med `distanceKm` och `durationSeconds`. Vald övning lagras i `currentExerciseId`. Äldre pass och säkerhetskopior fungerar utan de nya fälten.
+
 ## PWA-förberedelser
 
-Manifest, SVG-ikon och egen service worker ingår utan extra paket. Service worker aktiveras bara i produktionsbygget på HTTPS eller localhost. Efter första besöket cachas appens hämtade filer för offlineanvändning. Kör `npm run build` och `npm run preview`, öppna appen och vänta på service worker-aktivering innan offlinekontroll. Installerbarhet på Android och offlinefunktion behöver verifieras på fysisk enhet; komplettera med 192×192 och 512×512 PNG-ikoner för bredare installationsstöd. Det här är förberedelse, inte en verifierad Android-PWA.
+Manifest, SVG-ikon och egen service worker ingår utan extra paket. Service worker aktiveras bara i produktionsbygget på HTTPS eller localhost. Vite lägger in de byggda JavaScript- och CSS-filernas namn i service workern. Vid installation cachas de tillsammans med startsida, manifest och ikon för offlineanvändning. Kör `npm run build` och `npm run preview`, öppna appen och vänta på service worker-aktivering innan offlinekontroll. Installerbarhet på Android och offlinefunktion behöver verifieras på fysisk enhet; komplettera med 192×192 och 512×512 PNG-ikoner för bredare installationsstöd. Det här är förberedelse, inte en verifierad Android-PWA.
 
 Rensad webbläsardata kan radera träningshistoriken. Exportera säkerhetskopior regelbundet. Säkerhetskopior innehåller träningsdata i klartext.
 
@@ -31,7 +49,7 @@ Node.js 18.20.4 stöds av de valda grundversionerna. Inga andra körningsberoend
 
 ## Projektregler och lokal granskning
 
-Permanenta regler finns i `AGENTS.md`. Kör `npm run audit:local` för lokal källkodsgranskning och `npm test` för granskningsskriptets tester. `npm run build` kör granskningen före TypeScript och Vite och avbryter vid fynd eller granskningsfel. Resultatet anger filnamn, radnummer och regel. Inga nya paket eller externa granskningstjänster används; TypeScript som redan finns i projektet används för att läsa JavaScript/TypeScript.
+Permanenta regler finns i `AGENTS.md`. Kör `npm run audit:local` för lokal källkodsgranskning och `npm test` för tester av granskning, träningsprogram och pass. `npm run build` kör granskningen före TypeScript och Vite och avbryter vid fynd eller granskningsfel. Resultatet anger filnamn, radnummer och regel. Inga nya paket eller externa granskningstjänster används; TypeScript som redan finns i projektet används för att läsa JavaScript/TypeScript.
 
 Granskningen söker efter externa URL:er, fjärrresurser, vanliga nätverkskanaler, dynamiska fetch-anrop, integrationsimporter, alternativ webbläsarlagring och dynamisk kod. Körningsberoenden har en uttrycklig tillåtelselista med React och React DOM. Andra körningspaket stoppas tills de har godkänts och granskats. SVG-namnrymder och relativa resurssökvägar är tillåtna. Appens befintliga service worker har ett begränsat undantag för cache av samma origins Request-objekt.
 
@@ -62,6 +80,7 @@ Manuell kontroll:
 4. Avsluta sista passet. Kontrollera färdigmarkering; starta ny omgång och verifiera att gamla resultat finns kvar.
 5. Följ PPLUL och FORMA Hybrid samtidigt. Kontrollera att framsteg bara ändras för programmet vars pass avslutas. Sluta följa ett program, bekräfta och följ det igen för att kontrollera att progressionen finns kvar.
 6. Exportera backup med pågående pass. Återställ den och kontrollera set, program och framsteg. Prova också en äldre backup på en separat webbläsarprofil.
-7. Testa mobilvy och offline efter första laddningen av produktionsbygget.
+7. Testa mobilvy och offline efter första laddningen av produktionsbygget. Ladda om utan nät och kontrollera att aktiv övning och tid stämmer. Registrera en löpning och kontrollera tempo och historik.
+8. Testa att neka och godkänna borttagning av pågående pass, löpning och avslutat programpass. Kontrollera historik och program efter omladdning.
 
-`npm test` kör lokal granskningskontroll och programtester utan nya paket. Lagringstestet använder en liten IndexedDB-testdubbel; verklig beständighet, mobil interaktion och service worker behöver även manuell webbläsarkontroll. Godkänd lokal källkodsgranskning är inte bevis på fullständig säkerhet.
+`npm test` testar lokal granskning, träningsprogram, löpning, borttagning, timer, övningsprogression och säkerhetskopior utan nya paket. Lagringstestet använder en liten IndexedDB-testdubbel; verklig beständighet, mobil interaktion och service worker behöver även manuell webbläsarkontroll. Godkänd lokal källkodsgranskning är inte bevis på fullständig säkerhet.

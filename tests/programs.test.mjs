@@ -1,15 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import ts from 'typescript';
-import { webcrypto } from 'node:crypto';
-globalThis.crypto ??= webcrypto;
-const compile=path=>ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.ES2022,target:ts.ScriptTarget.ES2022}}).outputText;
-const url=source=>'data:text/javascript;base64,'+Buffer.from(source).toString('base64');
-const programURL=url(compile('src/programs.ts'));
-const p=await import(programURL);
-const storage=await import(url(compile('src/storage.ts').replace("'./programs'",JSON.stringify(programURL))));
-const workouts=await import(url(compile('src/workouts.ts').replace("'./programs'",JSON.stringify(programURL))));
+import { p, storage, workouts } from './modules.mjs';
 const fixture=()=>({id:'pplul-test',name:'Testprogram',weeks:[1,2].map(n=>({name:'Vecka '+n,sessions:[{name:'Push',exercises:[{name:'Press '+n,sets:3,totalReps:31}]},{name:'Pull',exercises:[{name:'Rodd',sets:2,totalReps:20,repsPerSet:[12,8]}]}]}))});
 const data=()=>({...structuredClone(storage.initial),programs:[p.parseProgram(fixture())]});
 const startLatest=(d,position)=>p.startProgramSession(d,d.followedRunIds.at(-1),position);
