@@ -17,7 +17,7 @@ npm run dev
 - Fritt pass eller start från mall. Registrera och ta bort set med vikt och repetitioner.
 - Pågående pass med timer, markerad övning och framsteg. Registrerade set och vald övning sparas lokalt.
 - Löpning med distans, tid och automatiskt beräknat snittempo.
-- Bekräftelse innan ett pågående pass avbryts eller ett avslutat pass tas bort.
+- Bekräftelse innan ett pass avslutas, avbryts eller tas bort. Välj **Fortsätt träna** för att gå tillbaka till passet med timern och registreringarna kvar.
 - Historik, träningsvolym och tyngsta registrerade vikt per övning.
 - JSON-export och validerad import under Inställningar. Import ersätter nuvarande data efter bekräftelse.
 
@@ -33,7 +33,7 @@ När du sparar räknas klockslaget som sluttid. Löpningen visas i historiken, b
 
 ### Promenader, intervaller och statiska övningar
 
-I FORMA Hybrid, vecka 1 pass 4, kan du avsluta promenaden direkt med passets timer. Distans i km är valfri. Avmarkera **Använd passets tid** om du vill ange tiden själv. Detta gäller även löpningen i vecka 6.
+I FORMA Hybrid, vecka 1 pass 4, kan du använda passets timer och bekräfta när du är klar med promenaden. Distans i km är valfri. Avmarkera **Använd passets tid** om du vill ange tiden själv. Detta gäller även löpningen i vecka 6.
 
 - För promenad, löpning, roddmaskin och sicksack-sprint kan du registrera tid, distans eller båda. Promenad och löpning visar även snittempo när båda finns.
 - Hängande L-sit och statiskt håll i ringar registreras på tid. Farmers walk och Waiters walk med kettlebell registreras med tid eller distans och valfri vikt.
@@ -86,7 +86,7 @@ Säkerhetskopior innehåller program, alla omgångar och pågående pass. Äldre
 Manuell kontroll:
 1. Öppna Program med en tom profil. Kontrollera att PPLUL visas direkt under Välj program med 6 veckor och 30 pass.
 2. Välj program, starta program och starta pass. Registrera vikt och faktiska reps med Markera set klart. Stäng och öppna appen: Fortsätt pass ska visa sparade set. Fält som ännu inte registrerats som set sparas inte.
-3. Avsluta och spara. Kontrollera datum och nästa pass i vecka 2, samt resultatet i Historik och Utveckling.
+3. Tryck på Avsluta och spara passet. Välj Fortsätt träna och kontrollera att seten finns kvar. Avsluta igen och bekräfta. Kontrollera datum och nästa pass i vecka 2, samt resultatet i Historik och Utveckling.
 4. Avsluta sista passet. Kontrollera färdigmarkering; starta ny omgång och verifiera att gamla resultat finns kvar.
 5. Följ PPLUL och FORMA Hybrid samtidigt. Kontrollera att framsteg bara ändras för programmet vars pass avslutas. Sluta följa ett program, bekräfta och följ det igen för att kontrollera att progressionen finns kvar.
 6. Exportera backup med pågående pass. Återställ den och kontrollera set, program och framsteg. Prova också en äldre backup på en separat webbläsarprofil.

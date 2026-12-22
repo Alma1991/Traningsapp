@@ -3,11 +3,11 @@ import { createRoot } from 'react-dom/client';
 import { Data, Session, Template, read, validate, write, normalize, update } from './storage';
 import './style.css';
 import { ProgramPanel, ProgramProgress } from './ProgramPanel';
-import { finishSession, followedPrograms } from './programs';
-import { addWorkoutExercise, confirmWorkoutStart, currentExercise, saveTemplate, workoutExercises, workoutProgress, workoutStartName } from './workouts';
-import type { WorkoutSelection } from './workouts';
+import { followedPrograms } from './programs';
+import { addWorkoutExercise, confirmWorkoutFinish, confirmWorkoutStart, currentExercise, saveTemplate, workoutExercises, workoutProgress, workoutStartName } from './workouts';
+import type { WorkoutFinish, WorkoutSelection } from './workouts';
 import { ActivityForm } from './ActivityForm';
-import { activityDetails, activityKind, addActivity, validActivity, type ActivityValues } from './activities';
+import { activityDetails, activityKind, addActivity, validActivity, type Activity, type ActivityValues } from './activities';
 import { RunningForm } from './RunningForm';
 import { ExerciseList, WorkoutStatus } from './WorkoutStatus';
 import { formatDuration, formatPace, recordRunning, removeSession, type RunningResult } from './sessions';
@@ -26,10 +26,13 @@ function App(){
  const [startMenu,setStartMenu] = useState<'options' | 'running' | 'saved' | 'program' | 'blocked' | {selection:WorkoutSelection; name:string}>();
  const [selectedProgram,setSelectedProgram] = useState<string>();
  const [editing,setEditing] = useState<string>();
+ const [pendingFinish, setPendingFinish] = useState<WorkoutFinish>();
  const [review,setReview] = useState<Template>();
  const [addingExtra,setAddingExtra] = useState(false);
  const [extra,setExtra] = useState('');
  const workoutForm = useRef<HTMLElement>(null);
+ const homeCard = useRef<HTMLElement>(null);
+ const [homeCardVisible, setHomeCardVisible] = useState(true);
  const planInput = useRef<HTMLInputElement>(null);
  const saving = useRef(false);
  useEffect(()=>{read().then(d=>{setData(d);setReady(true)}).catch(()=>setError('Lokal lagring kunde inte öppnas. Kontrollera webbläsarens inställningar och ladda om.'));},[]);
@@ -47,6 +50,15 @@ function App(){
   }finally{saving.current=false;setBusy(false);}
  }
  useEffect(() => { window.scrollTo(0, 0); }, [page]);
+ useEffect(() => {
+  if (!data?.active || !homeCard.current || !('IntersectionObserver' in window)) return;
+  // Keep the floating shortcut from covering the active workout card.
+  const observer = new IntersectionObserver(([entry]) => setHomeCardVisible(entry.isIntersecting), {
+   rootMargin: window.matchMedia('(max-width: 760px)').matches ? '0px 0px -80px' : '0px',
+  });
+  observer.observe(homeCard.current);
+  return () => observer.disconnect();
+ }, [page, data?.active?.id]);
  if(!data) return <main className="loading"><h1>FORMA<span>.</span></h1><p role="status">{error || 'Öppnar ditt träningsutrymme…'}</p></main>;
  const d = data;
  const exerciseName = (id: string)=>d.exercises.find(e=>e.id===id)?.name ?? 'Okänd övning';
@@ -134,6 +146,7 @@ function App(){
   });
   if (saved && !changed) {
    setPage('home');
+   setPendingFinish(undefined);
    setNotice('Passet är inte längre aktivt.');
   }
   return saved && changed;
@@ -160,18 +173,44 @@ function App(){
    },
   }));
  }
- function showFinished() {
-  setPage(active?.program ? 'programs' : 'history');
-  setNotice('Snyggt jobbat! Passet har sparats.');
+ function finishSummary(session: Session, progress: ReturnType<typeof workoutProgress>, entry?: Activity) {
+  if (entry) {
+   const name = exerciseName(entry.exerciseId);
+   return `${name} · ${activityDetails(entry, name)}`;
+  }
+  const {completed, total} = progress;
+  const count = session.activities?.length ?? 0;
+  if (session.planned) return `${completed} av ${total} ${count ? 'moment' : 'set'} i passet`;
+  if (session.exerciseScope === 'selected') return `${completed} av ${total} ${total === 1 ? 'övning' : 'övningar'}`;
+  return [
+   session.sets.length && `${session.sets.length} set`,
+   count && `${count} ${count === 1 ? 'aktivitet' : 'aktiviteter'}`,
+  ].filter(Boolean).join(' · ');
+ }
+ function requestFinish(entry?: Activity) {
+  if (!active || saving.current) return;
+  setError('');
+  setPendingFinish({sessionId: active.id, activity: entry});
+ }
+ async function finishConfirmed() {
+  if (!pendingFinish || active?.id !== pendingFinish.sessionId) return;
+  if (await changeActive(current => confirmWorkoutFinish(current, pendingFinish))) {
+   setPendingFinish(undefined);
+   setPage(active.program ? 'programs' : 'history');
+   setNotice('Snyggt jobbat! Passet har sparats.');
+  }
  }
  async function saveActivity(values: ActivityValues) {
   const entry = {...values, id: crypto.randomUUID(), exerciseId: selectedExercise};
-  const saved = await changeActive((current, session) => {
-   if (!validActivity(activity, entry)) throw new Error('Kontrollera tiden och försök igen.');
-   const next = {...current, active: addActivity(session, entry)};
-   return singleActivity ? finishSession(next) : next;
-  });
-  if (saved && singleActivity) showFinished();
+  if (!validActivity(activity, entry)) {
+   setError('Kontrollera tiden och försök igen.');
+   return;
+  }
+  if (singleActivity) {
+   requestFinish(entry);
+   return;
+  }
+  await changeActive((current, session) => ({...current, active: addActivity(session, entry)}));
  }
  async function saveRunning(result: RunningResult) {
   if (await saveSession(current => recordRunning(current, result))) {
@@ -246,7 +285,7 @@ function App(){
     <ProgramProgress {...item}/>
     <button className="secondary" aria-label={'Öppna '+item.program.name} onClick={()=>{setSelectedProgram(item.program.id);setPage('programs');}}>Öppna program →</button>
    </article>)}</div>}
- </section><div className="title-row"><div><div className="eyebrow">DIN RESA, DITT TEMPO</div><h1>Dags att bli starkare<span>.</span></h1><p>Lite mer fokus. Ett set till. Du gör jobbet.</p></div><span className="date-tag">{new Date().toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'})}</span></div><div className="dashboard"><section className="hero"><div className="hero-top"><span className="tag">{active?'PÅGÅENDE PASS':nextPlan?'DITT NÄSTA PASS':'ALLT BÖRJAR HÄR'}</span><span>{upRight}</span></div><div className="hero-body"><div><h2>{active?.name ?? nextPlan?.name ?? 'Ditt nästa kapitel'}</h2><p>{active?active.activities?.length || activity ? 'Fortsätt där du var' : `${active.sets.length} set registrerade · Fortsätt där du var`:nextPlan?`${nextPlan.exercises.length} övningar · ${nextPlan.day===null?'Träna när du vill':days[nextPlan.day]}`:'Skapa din rutin eller börja med ett fritt pass.'}</p><button className="dark-button" disabled={busy} onClick={()=>active?openWorkout():chooseWorkout()}>{active?'Fortsätt passet':'Starta ett pass'} <span>→</span></button></div><div className="hero-art" aria-hidden="true"><div className="plate p1"/><div className="plate p2"/><div className="bar"/><div className="plate p3"/><div className="plate p4"/></div></div><div className="hero-footer"><span>DIN TRÄNING. PÅ DINA VILLKOR.</span><span>01 / ∞</span></div></section><section className="card week-card"><div className="eyebrow">DEN HÄR VECKAN</div><div className="big-number">{weekCount}<span> pass</span></div><div className="week-days">{[1,2,3,4,5,6,0].map(n=>{const wd=new Date(weekStart);wd.setDate(wd.getDate()+(n+6)%7);const done=d.sessions.some(s=>new Date(s.finished!).toDateString()===wd.toDateString());return <div key={n} className={done?'done':n===new Date().getDay()?'today':''}><span>{days[n].slice(0,1)}</span><b>{done?'✓':wd.getDate()}</b></div>})}</div><p>{weekCount?'Varje pass räknas. Fortsätt i ditt tempo.':'En ny vecka. Plats för nya framsteg.'}</p></section></div><div className="stat-grid"><div className="card stat"><span>{upRight}</span><div><small>GENOMFÖRDA PASS</small><strong>{d.sessions.length}<em> totalt</em></strong></div></div><div className="card stat"><span>✧</span><div><small>ÖVNINGAR MED REKORD</small><strong>{records.length}<em> övningar</em></strong></div></div><div className="card stat"><span>▥</span><div><small>TOTAL TRÄNINGSVOLYM</small><strong>{d.sessions.reduce((v,s)=>v+volume(s),0).toLocaleString('sv-SE')}<em> kg</em></strong></div></div></div><div className="section-title"><h2>Senaste passen</h2><button className="text-button" onClick={()=>setPage('history')}>Visa historik {upRight}</button></div>{d.sessions.length?d.sessions.slice().reverse().slice(0,3).map(sessionCard):<div className="card empty"><span className="empty-icon">◷</span><h3>Här börjar din träningshistoria</h3><p>Ditt första avslutade pass dyker upp här.<br/>En bra dag att börja är idag.</p><button className="text-button" disabled={busy} onClick={chooseWorkout}>Starta ditt första pass →</button></div>}<div className="quiet-note"><span>◈</span> Din träningsdata stannar på din enhet. Säkerhetskopiera under Inställningar.</div></>}
+ </section><div className="title-row"><div><div className="eyebrow">DIN RESA, DITT TEMPO</div><h1>Dags att bli starkare<span>.</span></h1><p>Lite mer fokus. Ett set till. Du gör jobbet.</p></div><span className="date-tag">{new Date().toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'})}</span></div><div className="dashboard"><section ref={homeCard} className="hero"><div className="hero-top"><span className="tag">{active?'PÅGÅENDE PASS':nextPlan?'DITT NÄSTA PASS':'ALLT BÖRJAR HÄR'}</span><span>{upRight}</span></div><div className="hero-body"><div><h2>{active?.name ?? nextPlan?.name ?? 'Ditt nästa kapitel'}</h2><p>{active?active.activities?.length || activity ? 'Fortsätt där du var' : `${active.sets.length} set ${active.sets.length === 1 ? 'registrerat' : 'registrerade'} · Fortsätt där du var`:nextPlan?`${nextPlan.exercises.length} övningar · ${nextPlan.day===null?'Träna när du vill':days[nextPlan.day]}`:'Skapa din rutin eller börja med ett fritt pass.'}</p><button className="dark-button" disabled={busy} onClick={()=>active?openWorkout():chooseWorkout()}>{active?'Fortsätt passet':'Starta ett pass'} <span>→</span></button></div><div className="hero-art" aria-hidden="true"><div className="plate p1"/><div className="plate p2"/><div className="bar"/><div className="plate p3"/><div className="plate p4"/></div></div><div className="hero-footer"><span>DIN TRÄNING. PÅ DINA VILLKOR.</span><span>01 / ∞</span></div></section><section className="card week-card"><div className="eyebrow">DEN HÄR VECKAN</div><div className="big-number">{weekCount}<span> pass</span></div><div className="week-days">{[1,2,3,4,5,6,0].map(n=>{const wd=new Date(weekStart);wd.setDate(wd.getDate()+(n+6)%7);const done=d.sessions.some(s=>new Date(s.finished!).toDateString()===wd.toDateString());return <div key={n} className={done?'done':n===new Date().getDay()?'today':''}><span>{days[n].slice(0,1)}</span><b>{done?'✓':wd.getDate()}</b></div>})}</div><p>{weekCount?'Varje pass räknas. Fortsätt i ditt tempo.':'En ny vecka. Plats för nya framsteg.'}</p></section></div><div className="stat-grid"><div className="card stat"><span>{upRight}</span><div><small>GENOMFÖRDA PASS</small><strong>{d.sessions.length}<em> totalt</em></strong></div></div><div className="card stat"><span>✧</span><div><small>ÖVNINGAR MED REKORD</small><strong>{records.length}<em> övningar</em></strong></div></div><div className="card stat"><span>▥</span><div><small>TOTAL TRÄNINGSVOLYM</small><strong>{d.sessions.reduce((v,s)=>v+volume(s),0).toLocaleString('sv-SE')}<em> kg</em></strong></div></div></div><div className="section-title"><h2>Senaste passen</h2><button className="text-button" onClick={()=>setPage('history')}>Visa historik {upRight}</button></div>{d.sessions.length?d.sessions.slice().reverse().slice(0,3).map(sessionCard):<div className="card empty"><span className="empty-icon">◷</span><h3>Här börjar din träningshistoria</h3><p>Ditt första avslutade pass dyker upp här.<br/>En bra dag att börja är idag.</p><button className="text-button" disabled={busy} onClick={chooseWorkout}>Starta ditt första pass →</button></div>}<div className="quiet-note"><span>◈</span> Din träningsdata stannar på din enhet. Säkerhetskopiera under Inställningar.</div></>}
  {page==='programs'&&<ProgramPanel data={d} busy={busy} save={save} selected={selectedProgram} select={setSelectedProgram} requestStart={requestStart}/>}
  {page==='plans'&&<>
   <div className="eyebrow">BYGG DIN RUTIN</div><h1>Mina pass<span>.</span></h1>
@@ -336,9 +375,7 @@ function App(){
       }))}>×</button>
      </div>)}
      {!hasEntries && <p>{activity ? 'Dina aktiviteter visas här när du sparar dem.' : 'Dina set visas här när du sparar dem.'}</p>}
-     <button className="primary" disabled={busy || !hasEntries} onClick={async () => {
-      if (await changeActive(current => finishSession(current))) showFinished();
-     }}>Avsluta och spara passet →</button>
+     <button className="primary" disabled={busy || !hasEntries} onClick={() => requestFinish()}>Avsluta och spara passet →</button>
     </section>
     <ExerciseList progress={progress} exerciseName={exerciseName} busy={busy} select={id => {
      selectExercise(id);
@@ -358,6 +395,17 @@ function App(){
  </>}
  {page==='progress'&&<><div className="eyebrow">SE VAD DU BYGGER</div><h1>Dina framsteg<span>.</span></h1><p>Personliga rekord visar den tyngsta registrerade vikten i avslutade pass.</p>{!records.length?<div className="card empty"><h2>Styrka växer med tiden.</h2><p>Logga och avsluta ditt första pass för att följa utvecklingen.</p></div>:<div className="two-columns">{records.map(e=>{const points=d.sessions.filter(s=>s.sets.some(x=>x.exerciseId===e.id)).slice(-8).map(s=>({date:date(s.finished!),value:Math.max(...s.sets.filter(x=>x.exerciseId===e.id).map(x=>x.weight))}));return <section className="card" key={e.id}><div className="row"><h2>{e.name}</h2><span className="record-badge">REKORD</span></div><strong className="record">{e.best}<small> kg</small></strong><p>Tyngsta vikt per pass · senaste {points.length} passen</p><div className="chart" role="img" aria-label={points.map(p=>`${p.date}: ${p.value} kg`).join(', ')}>{points.map((p,i)=><div key={i}><span>{p.value}</span><i style={{height:`${Math.max(4,p.value/Math.max(1,e.best)*120)}px`}}/><small>{p.date}</small></div>)}</div></section>})}</div>}</>}
  {page==='settings'&&<><div className="eyebrow">DIN DATA, DIN KONTROLL</div><h1>Inställningar<span>.</span></h1><div className="two-columns"><section className="card"><h2>Säkerhetskopiera</h2><p>Exportera all träningsdata som JSON. Spara filen på en säker plats — data kan försvinna om webbläsaren rensas eller enheten byts.</p><button className="primary" disabled={busy} onClick={()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=`forma-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>Exportera träningsdata ↓</button><h2>Återställ från fil</h2><p>Import ersätter all nuvarande data, inklusive ett eventuellt pågående pass. Exportera först om du vill behålla en kopia.</p><input className="file-input" ref={file} type="file" accept=".json,application/json" aria-label="Välj säkerhetskopia" onChange={async e=>{const f=e.target.files?.[0];e.target.value='';if(!f)return;try{if(f.size>20*1024*1024)throw new Error('Filen är för stor (max 20 MB).');const next:unknown=JSON.parse(await f.text());if(!validate(next))throw new Error('Filen är inte en giltig FORMA-säkerhetskopia.');if(confirm('Ersätt all lokal träningsdata med säkerhetskopian?')&&await save(normalize(next))){setNotice('Säkerhetskopian har återställts.');}}catch(err){setError(err instanceof Error?err.message:'Filen kunde inte läsas.');}}}/><button className="secondary" disabled={busy} onClick={()=>file.current?.click()}>Importera säkerhetskopia ↑</button></section><section className="card"><h2>Helt på din enhet</h2><p>Träningsdata lagras i IndexedDB i den här webbläsaren. Appen använder inga externa API:er, konton eller molntjänster.</p><div className="divider"/><h2>Förberedd för offline</h2><p>Produktionsversionen registrerar en service worker som sparar appens filer för offlineanvändning efter första besöket. Använd HTTPS eller localhost.</p><p>Manifest och ikon finns på plats. Android-installation behöver verifieras på en fysisk enhet och kompletteras med PNG-ikoner innan slutlig PWA-leverans.</p></section></div></>}
+ {pendingFinish && active && progress && <WorkoutDialog
+  title="Avsluta och spara passet?" busy={busy} focusCancel cancelLabel="Fortsätt träna"
+  close={() => {setPendingFinish(undefined); setError('');}}>
+  <div className="finish-summary">
+   <strong>{active.name}</strong>
+   <p>{finishSummary(active, progress, pendingFinish.activity)}</p>
+  </div>
+  <p>{active.program ? 'Passet sparas i historiken och markeras som genomfört i programmet.' : 'Passet sparas i din träningshistorik.'}</p>
+  {error && <p className="message error" role="alert">{error}</p>}
+  <button type="button" className="primary" disabled={busy} onClick={finishConfirmed}>Ja, avsluta och spara</button>
+ </WorkoutDialog>}
  {startMenu&&<WorkoutDialog
   title={startMenu==='running'?'Registrera löpning':confirmation?'Bekräfta passstart':startMenu==='blocked'?'Ett pass pågår redan':startMenu==='saved'?'Välj ett sparat pass':startMenu==='program'?'Välj ett programpass':'Starta ett pass'}
   close={()=>{setError('');setStartMenu(undefined);}} busy={busy} focusCancel={!!confirmation}>
@@ -408,7 +456,7 @@ function App(){
    }
   }}>Bekräfta och spara</button>
  </WorkoutDialog>}
- </main><footer>FORMA<span>.</span> <span>Bygg din styrka. Behåll din frihet.</span></footer></div>{active&&page!=='workout'&&<button className="resume" onClick={openWorkout}>● Fortsätt pågående pass →</button>}<nav className="mobile-nav" aria-label="Mobilnavigation">{tabs.map(t=><button key={t.id} aria-current={page===t.id?'page':undefined} className={page===t.id?'selected':''} onClick={()=>setPage(t.id)}><span>{t.icon}</span>{t.id==='settings'?'Mer':t.name}</button>)}</nav></div>;
+ </main><footer>FORMA<span>.</span> <span>Bygg din styrka. Behåll din frihet.</span></footer></div>{active&&page!=='workout'&&(page!=='home'||!homeCardVisible)&&<button className="resume" onClick={openWorkout}>● Fortsätt pågående pass →</button>}<nav className="mobile-nav" aria-label="Mobilnavigation">{tabs.map(t=><button key={t.id} aria-current={page===t.id?'page':undefined} className={page===t.id?'selected':''} onClick={()=>setPage(t.id)}><span>{t.icon}</span>{t.id==='settings'?'Mer':t.name}</button>)}</nav></div>;
 }
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/></React.StrictMode>);
 if(import.meta.env.PROD && 'serviceWorker' in navigator) window.addEventListener('load',()=>{navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(()=>console.warn('Offline-cache kunde inte aktiveras.'));});

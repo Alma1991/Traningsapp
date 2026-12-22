@@ -76,6 +76,18 @@ test('backup godtar äldre styrkepass men avvisar felaktig eller blandad löpdat
  assert.deepEqual(storage.normalize(legacy).active, legacy.active);
 });
 
+test('bekräfta avslut en gång och låt aldrig en gammal bekräftelse avsluta nästa pass', () => {
+ const state = logged(workouts.startWorkout(initial(), template));
+ const pending = {sessionId: state.active.id};
+ const finished = workouts.confirmWorkoutFinish(state, pending);
+ assert.equal(finished.active, null);
+ assert.equal(finished.sessions.length, 1);
+ assert.deepEqual(finished.sessions[0].sets, state.active.sets);
+ assert.strictEqual(workouts.confirmWorkoutFinish(finished, pending), finished);
+ const next = logged(workouts.startWorkout(finished, template));
+ assert.strictEqual(workouts.confirmWorkoutFinish(next, pending), next);
+});
+
 test('avbryt bara det valda pågående passet utan att påverka historik eller program', () => {
  const before = p.followProgram(sessions.recordRunning(initial(), result), program);
  const active = logged(p.startProgramSession(before, before.followedRunIds[0]));

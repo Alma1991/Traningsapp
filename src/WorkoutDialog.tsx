@@ -1,11 +1,12 @@
 import React, { useEffect, useId, useRef } from 'react';
 
-export function WorkoutDialog({title, children, close, busy, focusCancel}: {
+export function WorkoutDialog({title, children, close, busy, focusCancel, cancelLabel = 'Avbryt'}: {
  title: string;
  children: React.ReactNode;
  close: () => void;
  busy: boolean;
  focusCancel?: boolean;
+ cancelLabel?: string;
 }) {
  const dialog = useRef<HTMLDialogElement>(null);
  const cancel = useRef<HTMLButtonElement>(null);
@@ -23,6 +24,6 @@ export function WorkoutDialog({title, children, close, busy, focusCancel}: {
   onCancel={event => { event.preventDefault(); if (!busy) close(); }}>
   <h2 id={titleId}>{title}</h2>
   {children}
-  <button ref={cancel} type="button" className="text-button" disabled={busy} onClick={close}>Avbryt</button>
+  <button ref={cancel} type="button" className="text-button" disabled={busy} onClick={close}>{cancelLabel}</button>
  </dialog>;
 }

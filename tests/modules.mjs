@@ -14,4 +14,6 @@ export const storage=await import(url(compile('src/storage.ts')
  .replace("'./activities'",JSON.stringify(activityURL))
  .replace("'./programs'",JSON.stringify(programURL))
  .replace("'./sessions'",JSON.stringify(sessionURL))));
-export const workouts=await import(url(compile('src/workouts.ts').replace("'./programs'",JSON.stringify(programURL))));
+export const workouts=await import(url(compile('src/workouts.ts')
+ .replace("'./activities'",JSON.stringify(activityURL))
+ .replace("'./programs'",JSON.stringify(programURL))));

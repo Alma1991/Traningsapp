@@ -1,5 +1,6 @@
 import type { Data, Exercise, Session, Template } from './storage';
-import { startProgramSession } from './programs';
+import { addActivity, type Activity } from './activities';
+import { finishSession, startProgramSession } from './programs';
 import type { ProgramLink } from './programs';
 
 const freeWorkoutName = 'Fritt träningspass';
@@ -24,6 +25,16 @@ export function confirmWorkoutStart(data: Data, selection: WorkoutSelection, dis
   return startProgramSession(data,runId,{week,session});
  }
  return startWorkout(data,selection.kind === 'saved' ? data.templates.find(t => t.id === selection.templateId) : undefined);
+}
+
+export type WorkoutFinish = {sessionId: string; activity?: Activity};
+
+// Keep a single timed activity out of IndexedDB until the user confirms.
+export function confirmWorkoutFinish(data: Data, pending: WorkoutFinish): Data {
+ const session = data.active;
+ if (!session || session.id !== pending.sessionId) return data;
+ const active = pending.activity ? addActivity(session, pending.activity) : session;
+ return finishSession({...data, active});
 }
 
 export function startWorkout(data: Data, template?: Template): Data {

@@ -27,7 +27,10 @@ function target(plan: PlannedExercise) {
  const kind = activityKind(plan.name);
  if (kind) return activityTarget(sets, kind);
  if (totalReps === null) return `${sets} set · Repetitionsmål saknas`;
- const distribution = repsPerSet?.join(' / ') ?? (totalReps % sets === 0 ? totalReps / sets : null);
+ if (totalReps % sets === 0 && (!repsPerSet || repsPerSet.every(n => n === totalReps / sets))) {
+  return `${sets} set × ${totalReps / sets} reps · ${totalReps} reps totalt`;
+ }
+ const distribution = repsPerSet?.join(' / ');
  return `${sets} set · ${totalReps} reps totalt · ${distribution ? distribution + ' reps per set' : 'Ingen fördelning angiven'}`;
 }
 

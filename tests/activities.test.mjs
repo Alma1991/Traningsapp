@@ -44,6 +44,21 @@ test('Hybrid vecka 1 pass 4 kan återupptas, avslutas och tas bort utan påhitta
  assert.ok(storage.validate(removed));
 });
 
+test('bekräftad promenad sparar tid, distans och programframsteg i samma steg', () => {
+ const state = start(1,4);
+ const before = structuredClone(state);
+ const activity = {id:'walk', exerciseId:state.active.exerciseIds[0], distanceKm:3.5, durationSeconds:2100};
+ const pending = {sessionId:state.active.id, activity};
+ const finished = workouts.confirmWorkoutFinish(state, pending);
+ assert.deepEqual(state, before);
+ assert.equal(finished.active, null);
+ assert.deepEqual(finished.sessions[0].activities, [activity]);
+ assert.equal(finished.runs[0].completed.length, 1);
+ assert.equal(finished.runs[0].completed[0].session, 3);
+ assert.ok(storage.validate(finished));
+ assert.strictEqual(workouts.confirmWorkoutFinish(finished, pending), finished);
+});
+
 test('manuell tid, valfri distans, håll och bärövningar kontrolleras per övning', () => {
  const parse = activities.parseActivity;
  const walk = parse('cardio', ['', '36', ''], '3,6', '');
