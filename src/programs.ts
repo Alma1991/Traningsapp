@@ -82,7 +82,7 @@ export function startProgramSession(d: Data, runId: string, position?: Pick<Prog
  return {...d,exercises,active};
 }
 export function finishSession(d: Data, date=new Date().toISOString()): Data {
- if(!d.active || !d.active.sets.length) throw new Error('Registrera minst ett set först.');
+ if(!d.active || (!d.active.sets.length && !d.active.activities?.length)) throw new Error('Registrera minst ett set eller en aktivitet först.');
  const s={...d.active,finished:date};
  const runs=d.runs.map(r=>{
   if(r.id!==s.program?.runId) return r;

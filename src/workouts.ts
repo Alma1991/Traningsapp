@@ -75,7 +75,9 @@ export function currentExercise(session: Session, choices: Exercise[]) {
 export function workoutProgress(session: Session, selected: string) {
  // A free workout only includes exercises used in this session, never the entire library.
  const counts = new Map<string, number>();
- for (const set of session.sets) counts.set(set.exerciseId, (counts.get(set.exerciseId) ?? 0) + 1);
+ for (const entry of [...session.sets, ...(session.activities ?? [])]) {
+  counts.set(entry.exerciseId, (counts.get(entry.exerciseId) ?? 0) + 1);
+ }
  const ids = [...new Set([...session.exerciseIds, ...counts.keys(), ...(selected ? [selected] : [])])];
  const exercises = ids.map(id => ({
   id, logged: counts.get(id) ?? 0,

@@ -1,3 +1,4 @@
+import { activityKind, activityTarget } from './activities';
 import React, { useEffect, useState } from 'react';
 import { elapsedSeconds, formatDuration } from './sessions';
 import type { Session } from './storage';
@@ -23,6 +24,8 @@ function WorkoutTimer({started}: {started: string}) {
 
 function target(plan: PlannedExercise) {
  const {sets, totalReps, repsPerSet} = plan;
+ const kind = activityKind(plan.name);
+ if (kind) return activityTarget(sets, kind);
  if (totalReps === null) return `${sets} set · Repetitionsmål saknas`;
  const distribution = repsPerSet?.join(' / ') ?? (totalReps % sets === 0 ? totalReps / sets : null);
  return `${sets} set · ${totalReps} reps totalt · ${distribution ? distribution + ' reps per set' : 'Ingen fördelning angiven'}`;
@@ -33,16 +36,19 @@ type Progress = ReturnType<typeof workoutProgress>;
 export function WorkoutStatus({session, progress, name}: {session: Session; progress: Progress; name: string}) {
  const {exercises, position, completed, total} = progress;
  const current = exercises[position - 1];
- const label = session.planned ? 'set i passet' : total === 1 ? 'övning med set' : 'övningar med set';
+ const kind = activityKind(name);
+ const single = kind && exercises.length === 1;
+ const label = single && total > 1 && kind === 'cardio' ? 'intervaller' :
+  kind || session.activities?.length ? 'moment i passet' : session.planned ? 'set i passet' : total === 1 ? 'övning med set' : 'övningar med set';
  return <div className="workout-status">
   <div className="row">
    <strong>{position ? `Övning ${position} av ${exercises.length}` : 'Fritt pass'}</strong>
    <WorkoutTimer started={session.started}/>
   </div>
   <h2>{current ? name : 'Välj en övning'}</h2>
-  {current?.plan && <p>{target(current.plan)}<br/>{current.logged} av {current.plan.sets} set i övningen</p>}
+  {current?.plan && !single && <p>{target(current.plan)}<br/>{current.logged} av {current.plan.sets} {kind ? 'klara' : 'set i övningen'}</p>}
   <progress aria-label={label} value={completed} max={total || 1}/>
-  <small>{total ? `${completed} av ${total} ${label}` : 'Inga registrerade set ännu'}</small>
+  <small>{single && total === 1 ? (completed ? 'Klar' : 'Pågår') : total ? `${completed} av ${total} ${label}` : 'Inga registrerade set ännu'}</small>
  </div>;
 }
 
@@ -58,7 +64,7 @@ export function ExerciseList({progress, exerciseName, select, busy}: {
     onClick={() => select(id)}>
     <span className="row"><b>{i + 1}. {exerciseName(id)}</b>{active && <strong>Aktiv</strong>}</span>
     {plan && <small>{target(plan)}</small>}
-    <small>{logged} {logged === 1 ? 'registrerat' : 'registrerade'} set</small>
+    <small>{activityKind(exerciseName(id)) ? `${logged} klara` : `${logged} ${logged === 1 ? 'registrerat' : 'registrerade'} set`}</small>
    </button>;
   })}
  </section>;

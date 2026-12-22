@@ -6,6 +6,8 @@ import { ProgramPanel, ProgramProgress } from './ProgramPanel';
 import { finishSession, followedPrograms } from './programs';
 import { addWorkoutExercise, confirmWorkoutStart, currentExercise, saveTemplate, workoutExercises, workoutProgress, workoutStartName } from './workouts';
 import type { WorkoutSelection } from './workouts';
+import { ActivityForm } from './ActivityForm';
+import { activityDetails, activityKind, addActivity, validActivity, type ActivityValues } from './activities';
 import { RunningForm } from './RunningForm';
 import { ExerciseList, WorkoutStatus } from './WorkoutStatus';
 import { formatDuration, formatPace, recordRunning, removeSession, type RunningResult } from './sessions';
@@ -54,6 +56,9 @@ function App(){
  const { choices, extras } = active ? workoutExercises(active, d.exercises) : { choices: [], extras: [] };
  const selectedExercise = active ? currentExercise(active, choices) : '';
  const progress = active && workoutProgress(active, selectedExercise);
+ const activity = activityKind(exerciseName(selectedExercise));
+ const hasEntries = !!(active?.sets.length || active?.activities?.length);
+ const singleActivity = !!activity && choices.length === 1 && (active?.planned?.[0]?.sets ?? 1) === 1 && !hasEntries;
  const previousSet = page === 'workout' && selectedExercise &&
   d.sessions.slice().reverse().flatMap(s => s.sets).find(set => set.exerciseId === selectedExercise);
  const weekStart = new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-(weekStart.getDay()+6)%7);
@@ -146,7 +151,7 @@ function App(){
  }
  async function addSet(e: React.FormEvent) {
   e.preventDefault();
-  if (!selectedExercise || !weight.trim() || !reps.trim() || !Number.isFinite(+weight) || +weight < 0 || !Number.isInteger(+reps) || +reps < 1) return;
+  if (activity || !selectedExercise || !weight.trim() || !reps.trim() || !Number.isFinite(+weight) || +weight < 0 || !Number.isInteger(+reps) || +reps < 1) return;
   const set = {id: crypto.randomUUID(), exerciseId: selectedExercise, weight: +weight, reps: +reps};
   await changeActive((current, session) => ({
    ...current, active: {
@@ -154,6 +159,19 @@ function App(){
     exerciseIds: [...new Set([...session.exerciseIds, selectedExercise])], sets: [...session.sets, set],
    },
   }));
+ }
+ function showFinished() {
+  setPage(active?.program ? 'programs' : 'history');
+  setNotice('Snyggt jobbat! Passet har sparats.');
+ }
+ async function saveActivity(values: ActivityValues) {
+  const entry = {...values, id: crypto.randomUUID(), exerciseId: selectedExercise};
+  const saved = await changeActive((current, session) => {
+   if (!validActivity(activity, entry)) throw new Error('Kontrollera tiden och försök igen.');
+   const next = {...current, active: addActivity(session, entry)};
+   return singleActivity ? finishSession(next) : next;
+  });
+  if (saved && singleActivity) showFinished();
  }
  async function saveRunning(result: RunningResult) {
   if (await saveSession(current => recordRunning(current, result))) {
@@ -166,7 +184,7 @@ function App(){
  async function requestRemoval(session: Session) {
   const message = session.finished
    ? `Ta bort ”${session.name}” från ${date(session.finished)} ur historiken?${session.program ? ' Passet markeras som ogjort i programomgången.' : ''}`
-   : `Avbryt och ta bort ”${session.name}”? Alla registrerade set i det här passet försvinner.`;
+   : `Avbryt och ta bort ”${session.name}”? Alla registreringar i det här passet försvinner.`;
   if (!confirm(message + ' Det går inte att ångra.')) return;
   const removed = session.finished
    ? await saveSession(current => removeSession(current, session))
@@ -179,6 +197,16 @@ function App(){
  function sessionCard(s: Session) {
   const open = expanded === s.id;
   const running = s.running;
+  const activities = s.activities ?? [];
+  const first = activities[0];
+  let activitySummary = '';
+  if (first) {
+   const name = exerciseName(first.exerciseId);
+   if (activities.length === 1) activitySummary = name + ' · ' + activityDetails(first, name);
+   else if (activities.every(a => a.exerciseId === first.exerciseId)) {
+    activitySummary = name + ' · ' + activities.length + (activityKind(name) === 'cardio' ? ' intervaller' : ' set');
+   } else activitySummary = activities.length + ' registrerade aktiviteter';
+  }
   const distance = running && String(running.distanceKm).replace('.', ',') + ' km';
   return <article className="card session" key={s.id}>
    <button className="session-toggle" onClick={() => setExpanded(open ? undefined : s.id)} aria-expanded={open}>
@@ -190,11 +218,14 @@ function App(){
     <span><b>{s.name}</b>
      <small>{date(s.finished!)} · {running
       ? <>{distance} · {formatDuration(running.durationSeconds)} <span className="session-pace">{formatPace(running)}</span></>
-      : `${s.sets.length} set · ${volume(s).toLocaleString('sv-SE')} kg volym`}</small>
+      : [activitySummary, s.sets.length ? `${s.sets.length} set · ${volume(s).toLocaleString('sv-SE')} kg volym` : ''].filter(Boolean).join(' · ')}</small>
     </span>
     <span className="arrow" aria-hidden="true">{open ? '−' : '+'}</span>
    </button>
    {open && <div className="details">
+    {activities.map((entry,i) => <div className="detail" key={entry.id}>
+     <span>{activities.length > 1 && (i+1) + '. '}{exerciseName(entry.exerciseId)}<small>{activityDetails(entry, exerciseName(entry.exerciseId))}</small></span>
+    </div>)}
     {running ? <>
      <div className="detail">Distans <b>{distance}</b></div>
      <div className="detail">Tid <b>{formatDuration(running.durationSeconds)}</b></div>
@@ -215,7 +246,7 @@ function App(){
     <ProgramProgress {...item}/>
     <button className="secondary" aria-label={'Öppna '+item.program.name} onClick={()=>{setSelectedProgram(item.program.id);setPage('programs');}}>Öppna program →</button>
    </article>)}</div>}
- </section><div className="title-row"><div><div className="eyebrow">DIN RESA, DITT TEMPO</div><h1>Dags att bli starkare<span>.</span></h1><p>Lite mer fokus. Ett set till. Du gör jobbet.</p></div><span className="date-tag">{new Date().toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'})}</span></div><div className="dashboard"><section className="hero"><div className="hero-top"><span className="tag">{active?'PÅGÅENDE PASS':nextPlan?'DITT NÄSTA PASS':'ALLT BÖRJAR HÄR'}</span><span>{upRight}</span></div><div className="hero-body"><div><h2>{active?.name ?? nextPlan?.name ?? 'Ditt nästa kapitel'}</h2><p>{active?`${active.sets.length} set registrerade · Fortsätt där du var`:nextPlan?`${nextPlan.exercises.length} övningar · ${nextPlan.day===null?'Träna när du vill':days[nextPlan.day]}`:'Skapa din rutin eller börja med ett fritt pass.'}</p><button className="dark-button" disabled={busy} onClick={()=>active?openWorkout():chooseWorkout()}>{active?'Fortsätt passet':'Starta ett pass'} <span>→</span></button></div><div className="hero-art" aria-hidden="true"><div className="plate p1"/><div className="plate p2"/><div className="bar"/><div className="plate p3"/><div className="plate p4"/></div></div><div className="hero-footer"><span>DIN TRÄNING. PÅ DINA VILLKOR.</span><span>01 / ∞</span></div></section><section className="card week-card"><div className="eyebrow">DEN HÄR VECKAN</div><div className="big-number">{weekCount}<span> pass</span></div><div className="week-days">{[1,2,3,4,5,6,0].map(n=>{const wd=new Date(weekStart);wd.setDate(wd.getDate()+(n+6)%7);const done=d.sessions.some(s=>new Date(s.finished!).toDateString()===wd.toDateString());return <div key={n} className={done?'done':n===new Date().getDay()?'today':''}><span>{days[n].slice(0,1)}</span><b>{done?'✓':wd.getDate()}</b></div>})}</div><p>{weekCount?'Varje pass räknas. Fortsätt i ditt tempo.':'En ny vecka. Plats för nya framsteg.'}</p></section></div><div className="stat-grid"><div className="card stat"><span>{upRight}</span><div><small>GENOMFÖRDA PASS</small><strong>{d.sessions.length}<em> totalt</em></strong></div></div><div className="card stat"><span>✧</span><div><small>ÖVNINGAR MED REKORD</small><strong>{records.length}<em> övningar</em></strong></div></div><div className="card stat"><span>▥</span><div><small>TOTAL TRÄNINGSVOLYM</small><strong>{d.sessions.reduce((v,s)=>v+volume(s),0).toLocaleString('sv-SE')}<em> kg</em></strong></div></div></div><div className="section-title"><h2>Senaste passen</h2><button className="text-button" onClick={()=>setPage('history')}>Visa historik {upRight}</button></div>{d.sessions.length?d.sessions.slice().reverse().slice(0,3).map(sessionCard):<div className="card empty"><span className="empty-icon">◷</span><h3>Här börjar din träningshistoria</h3><p>Ditt första avslutade pass dyker upp här.<br/>En bra dag att börja är idag.</p><button className="text-button" disabled={busy} onClick={chooseWorkout}>Starta ditt första pass →</button></div>}<div className="quiet-note"><span>◈</span> Din träningsdata stannar på din enhet. Säkerhetskopiera under Inställningar.</div></>}
+ </section><div className="title-row"><div><div className="eyebrow">DIN RESA, DITT TEMPO</div><h1>Dags att bli starkare<span>.</span></h1><p>Lite mer fokus. Ett set till. Du gör jobbet.</p></div><span className="date-tag">{new Date().toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'})}</span></div><div className="dashboard"><section className="hero"><div className="hero-top"><span className="tag">{active?'PÅGÅENDE PASS':nextPlan?'DITT NÄSTA PASS':'ALLT BÖRJAR HÄR'}</span><span>{upRight}</span></div><div className="hero-body"><div><h2>{active?.name ?? nextPlan?.name ?? 'Ditt nästa kapitel'}</h2><p>{active?active.activities?.length || activity ? 'Fortsätt där du var' : `${active.sets.length} set registrerade · Fortsätt där du var`:nextPlan?`${nextPlan.exercises.length} övningar · ${nextPlan.day===null?'Träna när du vill':days[nextPlan.day]}`:'Skapa din rutin eller börja med ett fritt pass.'}</p><button className="dark-button" disabled={busy} onClick={()=>active?openWorkout():chooseWorkout()}>{active?'Fortsätt passet':'Starta ett pass'} <span>→</span></button></div><div className="hero-art" aria-hidden="true"><div className="plate p1"/><div className="plate p2"/><div className="bar"/><div className="plate p3"/><div className="plate p4"/></div></div><div className="hero-footer"><span>DIN TRÄNING. PÅ DINA VILLKOR.</span><span>01 / ∞</span></div></section><section className="card week-card"><div className="eyebrow">DEN HÄR VECKAN</div><div className="big-number">{weekCount}<span> pass</span></div><div className="week-days">{[1,2,3,4,5,6,0].map(n=>{const wd=new Date(weekStart);wd.setDate(wd.getDate()+(n+6)%7);const done=d.sessions.some(s=>new Date(s.finished!).toDateString()===wd.toDateString());return <div key={n} className={done?'done':n===new Date().getDay()?'today':''}><span>{days[n].slice(0,1)}</span><b>{done?'✓':wd.getDate()}</b></div>})}</div><p>{weekCount?'Varje pass räknas. Fortsätt i ditt tempo.':'En ny vecka. Plats för nya framsteg.'}</p></section></div><div className="stat-grid"><div className="card stat"><span>{upRight}</span><div><small>GENOMFÖRDA PASS</small><strong>{d.sessions.length}<em> totalt</em></strong></div></div><div className="card stat"><span>✧</span><div><small>ÖVNINGAR MED REKORD</small><strong>{records.length}<em> övningar</em></strong></div></div><div className="card stat"><span>▥</span><div><small>TOTAL TRÄNINGSVOLYM</small><strong>{d.sessions.reduce((v,s)=>v+volume(s),0).toLocaleString('sv-SE')}<em> kg</em></strong></div></div></div><div className="section-title"><h2>Senaste passen</h2><button className="text-button" onClick={()=>setPage('history')}>Visa historik {upRight}</button></div>{d.sessions.length?d.sessions.slice().reverse().slice(0,3).map(sessionCard):<div className="card empty"><span className="empty-icon">◷</span><h3>Här börjar din träningshistoria</h3><p>Ditt första avslutade pass dyker upp här.<br/>En bra dag att börja är idag.</p><button className="text-button" disabled={busy} onClick={chooseWorkout}>Starta ditt första pass →</button></div>}<div className="quiet-note"><span>◈</span> Din träningsdata stannar på din enhet. Säkerhetskopiera under Inställningar.</div></>}
  {page==='programs'&&<ProgramPanel data={d} busy={busy} save={save} selected={selectedProgram} select={setSelectedProgram} requestStart={requestStart}/>}
  {page==='plans'&&<>
   <div className="eyebrow">BYGG DIN RUTIN</div><h1>Mina pass<span>.</span></h1>
@@ -254,22 +285,23 @@ function App(){
   </div>
  </>}
  {page==='workout' && active && progress && <>
-  <div className="eyebrow">ETT SET I TAGET</div>
+  <div className="eyebrow">{activity ? 'PÅGÅENDE PASS' : 'ETT SET I TAGET'}</div>
   <h1>{active.name}<span>.</span></h1>
   <div className="workout-actions row">
-   <p>Startat {new Date(active.started).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})} · {active.sets.length} {active.sets.length === 1 ? 'registrerat' : 'registrerade'} set</p>
+   <p>Startat {new Date(active.started).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})}{!activity && <> · {active.sets.length} {active.sets.length === 1 ? 'registrerat' : 'registrerade'} set</>}</p>
    <button className="text-button danger" disabled={busy} onClick={() => requestRemoval(active)}>Avbryt pass</button>
   </div>
-  <div className="two-columns workout">
+  <div className={singleActivity ? 'workout single-activity' : 'two-columns workout'}>
    <section className="card" ref={workoutForm}>
     <WorkoutStatus session={active} progress={progress} name={exerciseName(selectedExercise)}/>
-    <form onSubmit={addSet}>
-     <label>Övning
+    {(!activity || choices.length > 1) && <label>Övning
       <select required disabled={busy} value={selectedExercise} onChange={e => selectExercise(e.target.value)}>
        <option value="" disabled>Välj övning</option>
        {choices.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
       </select>
-     </label>
+     </label>}
+    {activity ? <ActivityForm key={selectedExercise} kind={activity} name={exerciseName(selectedExercise)} started={active.started}
+     finish={singleActivity} busy={busy} save={saveActivity}/> : <form onSubmit={addSet}>
      {selectedExercise && <p>{previousSet
       ? `Senast: ${previousSet.weight} kg × ${previousSet.reps} reps`
       : 'Din första registrering för den här övningen.'}</p>}
@@ -278,7 +310,7 @@ function App(){
       <label>Repetitioner<input required type="number" inputMode="numeric" min="1" step="1" value={reps} onChange={e => setReps(e.target.value)} placeholder="10"/></label>
      </div>
      <button className="primary" disabled={busy || !selectedExercise}>Markera set klart ✓</button>
-    </form>
+    </form>}
     {extras.length > 0 && (addingExtra ? <form onSubmit={addExtra}>
      <label>Extra övning<select required value={extra} onChange={e => setExtra(e.target.value)}>
       <option value="" disabled>Välj en extra övning</option>
@@ -288,27 +320,31 @@ function App(){
      <button type="button" className="text-button" disabled={busy} onClick={() => {setExtra('');setAddingExtra(false);}}>Avbryt</button>
     </form> : <button className="secondary" disabled={busy} onClick={() => setAddingExtra(true)}>Lägg till extra övning</button>)}
    </section>
-   <div>
+   {!singleActivity && <div>
     <section className="card">
-     <h2>Registrerade set</h2>
-     {active.sets.length ? active.sets.map((x,i) => <div className="detail" key={x.id}>
+     <h2>{activity || active.activities?.length ? 'Registrerat' : 'Registrerade set'}</h2>
+     {active.activities?.map((entry,i) => <div className="detail" key={entry.id}>
+      <span>{i+1}. {exerciseName(entry.exerciseId)}<small>{activityDetails(entry, exerciseName(entry.exerciseId))}</small></span>
+      <button className="icon-button" aria-label={`Ta bort aktivitet ${i+1}`} disabled={busy} onClick={() => changeActive((current, session) => ({
+       ...current, active: {...session, activities: session.activities?.filter(a => a.id !== entry.id)},
+      }))}>×</button>
+     </div>)}
+     {active.sets.map((x,i) => <div className="detail" key={x.id}>
       <span>{i+1}. {exerciseName(x.exerciseId)}<small>{x.weight} kg × {x.reps} reps</small></span>
       <button className="icon-button" aria-label={`Ta bort set ${i+1}`} disabled={busy} onClick={() => changeActive((current, session) => ({
        ...current, active: {...session, sets: session.sets.filter(s => s.id !== x.id)},
       }))}>×</button>
-     </div>) : <p>Dina set visas här när du sparar dem.</p>}
-     <button className="primary" disabled={busy || !active.sets.length} onClick={async () => {
-      if (await changeActive(current => finishSession(current))) {
-       setPage(active.program ? 'programs' : 'history');
-       setNotice('Snyggt jobbat! Passet har sparats.');
-      }
+     </div>)}
+     {!hasEntries && <p>{activity ? 'Dina aktiviteter visas här när du sparar dem.' : 'Dina set visas här när du sparar dem.'}</p>}
+     <button className="primary" disabled={busy || !hasEntries} onClick={async () => {
+      if (await changeActive(current => finishSession(current))) showFinished();
      }}>Avsluta och spara passet →</button>
     </section>
     <ExerciseList progress={progress} exerciseName={exerciseName} busy={busy} select={id => {
      selectExercise(id);
      workoutForm.current?.scrollIntoView({block: 'start'});
     }}/>
-   </div>
+   </div>}
   </div>
  </>}
  {page==='history' && <>

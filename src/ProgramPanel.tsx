@@ -1,3 +1,4 @@
+import { activityKind, activityTarget } from './activities';
 import React, { useState } from 'react';
 import type { Data } from './storage';
 import { duplicate, followedPrograms, followProgram, parseProgram, totalSessions, unfollowProgram } from './programs';
@@ -67,19 +68,24 @@ export function ProgramPanel({data:d,busy,save,selected,select,requestStart}:{
    <button className="secondary" onClick={()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='forma-program.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>Exportera program ↓</button>
    {p.weeks.map((w,wi)=>{
     const exercises=w.sessions.flatMap(session=>session.exercises);
+    const hasActivities=exercises.some(e=>activityKind(e.name));
     const sets=exercises.reduce((sum,e)=>sum+e.sets,0);
     const reps=exercises.reduce((sum,e)=>sum+(e.totalReps??0),0);
     const allRepsKnown=exercises.every(e=>e.totalReps!==null);
     return <details key={wi} open={wi===next?.week}>
     <summary>{w.name} · {w.sessions.length} pass</summary>
-    <p>{sets} set · {allRepsKnown?`${reps} planerade reps totalt`:reps?`${reps} angivna reps (vissa mål saknas)`:'Inga repetitionsmål angivna'}</p>
+    <p>{sets} {hasActivities ? 'moment' : 'set'} · {allRepsKnown?`${reps} planerade reps totalt`:reps?`${reps} angivna reps (vissa mål saknas)`:'Inga repetitionsmål angivna'}</p>
     {w.sessions.map((s,si)=>{
      const done=viewedRun?.completed.find(c=>c.week===wi&&c.session===si);
      return <div className="program-session" key={si}>
       <h3>{done?'✓ ':wi===next?.week&&si===next.session?'Nästa: ':''}Pass {si+1} – {s.name}</h3>
       {done&&<p>Genomfört {new Date(done.date).toLocaleDateString('sv-SE')}</p>}
-      {s.roundsShownInSource!==undefined&&<p>{s.roundsShownInSource} varv enligt källan · Set och reps visas som angivna.</p>}
-      <ol>{s.exercises.map((e,i)=><li key={i}>{e.name}: {e.sets} set, {e.totalReps===null?'repetitionsmål saknas':e.totalReps+' reps totalt'}{e.repsPerSet?' ('+e.repsPerSet.join(' / ')+')':e.totalReps!==null&&e.totalReps%e.sets?' · fördelning ej angiven':''}</li>)}</ol>
+      {s.roundsShownInSource!==undefined&&<p>{s.roundsShownInSource} varv enligt källan · Målen visas som angivna.</p>}
+      <ol>{s.exercises.map((e,i)=>{
+       const kind = activityKind(e.name);
+       if (kind) return <li key={i}>{e.name} · {activityTarget(e.sets, kind)}</li>;
+       return <li key={i}>{e.name}: {e.sets} set, {e.totalReps===null?'repetitionsmål saknas':e.totalReps+' reps totalt'}{e.repsPerSet?' ('+e.repsPerSet.join(' / ')+')':e.totalReps!==null&&e.totalReps%e.sets?' · fördelning ej angiven':''}</li>;
+      })}</ol>
      </div>;
     })}
    </details>;

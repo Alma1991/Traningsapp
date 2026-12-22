@@ -1,3 +1,4 @@
+import { activityKind, validActivity, type Activity } from './activities';
 import { isRunningResult } from './sessions';
 import type { RunningResult } from './sessions';
 import { parseProgram } from './programs';
@@ -11,6 +12,7 @@ export type Session = {
  started: string;
  finished?: string;
  sets: SetEntry[];
+ activities?: Activity[];
  exerciseIds: string[];
  exerciseScope?: 'library' | 'selected';
  currentExerciseId?: string;
@@ -67,6 +69,14 @@ export function validate(value: unknown): value is StoredData {
    if (!Array.isArray(s.exerciseIds) || !s.exerciseIds.every(id => ids.has(id))) return false;
    if (!Array.isArray(s.sets) || !s.sets.every(set => set && text(set.id) && ids.has(set.exerciseId)
     && Number.isFinite(set.weight) && set.weight >= 0 && Number.isInteger(set.reps) && set.reps > 0)) return false;
+   if (s.activities !== undefined) {
+    if (!Array.isArray(s.activities) || s.running || new Set(s.activities.map(a => a?.id)).size !== s.activities.length) return false;
+    if (!s.activities.every(a => {
+     if (!a || !text(a.id) || !s.exerciseIds.includes(a.exerciseId)) return false;
+     const exercise = d.exercises.find(e => e.id === a.exerciseId);
+     return exercise && validActivity(activityKind(exercise.name), a);
+    })) return false;
+   }
    if (s.running !== undefined) {
     return !!s.finished && isRunningResult(s.running) && !s.sets.length && !s.exerciseIds.length
      && !s.program && !s.planned && s.currentExerciseId === undefined;

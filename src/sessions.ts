@@ -8,11 +8,24 @@ export function isRunningResult(result: RunningResult): boolean {
   && Number.isSafeInteger(Math.round(result.durationSeconds / result.distanceKm));
 }
 
+export function parsePositiveDecimal(value: string) {
+ const normalized = value.trim().replace(',', '.');
+ if (!/^(?:\d+\.?\d*|\.\d+)$/.test(normalized)) return;
+ const number = Number(normalized);
+ if (Number.isFinite(number) && number > 0) return number;
+}
+
+export function parseDuration(hours: string, minutes: string, seconds: string) {
+ if (![hours, minutes, seconds].every(v => /^\d*$/.test(v)) || +minutes > 59 || +seconds > 59) return;
+ const duration = +hours * 3600 + +minutes * 60 + +seconds;
+ if (Number.isSafeInteger(duration) && duration > 0) return duration;
+}
+
 export function parseRunning(distance: string, hours: string, minutes: string, seconds: string): RunningResult | undefined {
- const km = distance.trim().replace(',', '.');
- if (!/^(?:\d+\.?\d*|\.\d+)$/.test(km) || ![hours, minutes, seconds].every(v => /^\d*$/.test(v))) return;
- if (+minutes > 59 || +seconds > 59) return;
- const result = { distanceKm: Number(km), durationSeconds: +hours * 3600 + +minutes * 60 + +seconds };
+ const distanceKm = parsePositiveDecimal(distance);
+ const durationSeconds = parseDuration(hours, minutes, seconds);
+ if (!distanceKm || !durationSeconds) return;
+ const result = {distanceKm, durationSeconds};
  if (isRunningResult(result)) return result;
 }
 

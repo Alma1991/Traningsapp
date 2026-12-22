@@ -31,6 +31,16 @@ Välj **Starta ett pass → Registrera löpning** eller **Historik → Registrer
 
 När du sparar räknas klockslaget som sluttid. Löpningen visas i historiken, bland de senaste passen och i veckans statistik. Styrkerekord och viktvolym påverkas inte. Du kan registrera en löpning via Historik även under ett pågående styrkepass.
 
+### Promenader, intervaller och statiska övningar
+
+I FORMA Hybrid, vecka 1 pass 4, kan du avsluta promenaden direkt med passets timer. Distans i km är valfri. Avmarkera **Använd passets tid** om du vill ange tiden själv. Detta gäller även löpningen i vecka 6.
+
+- För promenad, löpning, roddmaskin och sicksack-sprint kan du registrera tid, distans eller båda. Promenad och löpning visar även snittempo när båda finns.
+- Hängande L-sit och statiskt håll i ringar registreras på tid. Farmers walk och Waiters walk med kettlebell registreras med tid eller distans och valfri vikt.
+- Vid flera intervaller eller blandade pass registrerar du varje moment för sig. Passets totala tid används då inte som intervalltid.
+
+Appen känner igen övningsnamnen ovan även i tidigare sparade program och pågående pass. Versaler och gemener spelar ingen roll. Andra namn använder det vanliga setformuläret. Aktiviteter sparas i det valfria fältet `activities` i passet och påverkar inte styrkerekord eller lyftvolym. Tidigare registrerade set bevaras.
+
 ### Följ och avbryt ett pass
 
 Välj övning i menyn eller tryck på den i listan. **Övning 3 av 7** visar din position. Stapeln visar registrerade set upp till varje övnings mål. För övningar utan setmål räknas det första setet. I ett fritt pass ingår bara övningar som valts för passet eller har registrerade set. Timern räknar från den sparade starttiden och inkluderar tid i bakgrunden. Välj **Fortsätt passet** efter omladdning.
