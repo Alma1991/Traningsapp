@@ -1,9 +1,23 @@
+import { isRunningResult } from './sessions';
+import type { RunningResult } from './sessions';
 import { parseProgram } from './programs';
 import type { Program, Run, ProgramLink, PlannedExercise } from './programs';
 export type Exercise = { id: string; name: string };
 export type Template = { id: string; name: string; exercises: string[]; day: number | null };
 export type SetEntry = { id: string; exerciseId: string; weight: number; reps: number; done?: boolean };
-export type Session = { id: string; name: string; started: string; finished?: string; sets: SetEntry[]; exerciseIds: string[]; exerciseScope?: 'library' | 'selected'; program?: ProgramLink; planned?: PlannedExercise[] };
+export type Session = {
+ id: string;
+ name: string;
+ started: string;
+ finished?: string;
+ sets: SetEntry[];
+ exerciseIds: string[];
+ exerciseScope?: 'library' | 'selected';
+ currentExerciseId?: string;
+ running?: RunningResult;
+ program?: ProgramLink;
+ planned?: PlannedExercise[];
+};
 export type Data = { version: 1; programs: Program[]; runs: Run[]; followedRunIds: string[]; exercises: Exercise[]; templates: Template[]; sessions: Session[]; active: Session | null };
 type StoredData = Omit<Data, 'followedRunIds'> & { followedRunIds?: string[]; activeRunId?: string | null };
 export const initial: Data = {version: 1, programs: [], runs: [], followedRunIds: [], exercises: ['Bänkpress', 'Knäböj', 'Marklyft', 'Hantelrodd', 'Axelpress'].map((name, i) => ({id: `exercise-${i}`, name})), templates: [], sessions: [], active: null};
@@ -46,8 +60,22 @@ export function validate(value: unknown): value is StoredData {
   if (d.version !== 1 || !Array.isArray(d.exercises) || !Array.isArray(d.templates) || !Array.isArray(d.sessions)) return false;
   if (!d.exercises.every(e => e && text(e.id) && text(e.name)) || new Set(d.exercises.map(e => e.id)).size !== d.exercises.length) return false;
   const ids = new Set(d.exercises.map(e => e.id));
-  const session = (s: Session) => s && text(s.id) && text(s.name) && Number.isFinite(Date.parse(s.started)) && (s.finished === undefined || Number.isFinite(Date.parse(s.finished))) && (s.exerciseScope === undefined || s.exerciseScope === 'library' || s.exerciseScope === 'selected') && Array.isArray(s.exerciseIds) && s.exerciseIds.every(id => ids.has(id)) && Array.isArray(s.sets) && s.sets.every(set => set && text(set.id) && ids.has(set.exerciseId) && Number.isFinite(set.weight) && set.weight >= 0 && Number.isInteger(set.reps) && set.reps > 0);
-  return d.templates.every(t => t && text(t.id) && text(t.name) && Array.isArray(t.exercises) && t.exercises.every(id => ids.has(id)) && (t.day === null || Number.isInteger(t.day) && t.day >= 0 && t.day <= 6)) && d.sessions.every(s => session(s) && !!s.finished) && (d.active === null || session(d.active) && !d.active.finished);
+  const validSession = (s: Session) => {
+   if (!s || !text(s.id) || !text(s.name) || !Number.isFinite(Date.parse(s.started))) return false;
+   if (s.finished !== undefined && !Number.isFinite(Date.parse(s.finished))) return false;
+   if (s.exerciseScope !== undefined && s.exerciseScope !== 'library' && s.exerciseScope !== 'selected') return false;
+   if (!Array.isArray(s.exerciseIds) || !s.exerciseIds.every(id => ids.has(id))) return false;
+   if (!Array.isArray(s.sets) || !s.sets.every(set => set && text(set.id) && ids.has(set.exerciseId)
+    && Number.isFinite(set.weight) && set.weight >= 0 && Number.isInteger(set.reps) && set.reps > 0)) return false;
+   if (s.running !== undefined) {
+    return !!s.finished && isRunningResult(s.running) && !s.sets.length && !s.exerciseIds.length
+     && !s.program && !s.planned && s.currentExerciseId === undefined;
+   }
+   return s.currentExerciseId === undefined || ids.has(s.currentExerciseId);
+  };
+  const validTemplates = d.templates.every(t => t && text(t.id) && text(t.name) && Array.isArray(t.exercises) && t.exercises.every(id => ids.has(id)) && (t.day === null || Number.isInteger(t.day) && t.day >= 0 && t.day <= 6));
+  return validTemplates && d.sessions.every(s => validSession(s) && !!s.finished)
+   && (d.active === null || validSession(d.active) && !d.active.finished);
 }
 
 export function normalize(value: StoredData): Data {

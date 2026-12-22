@@ -64,5 +64,25 @@ export function addWorkoutExercise(data: Data, exerciseId: string): Data {
  if (!active || !workoutExercises(active, data.exercises).extras.some(exercise => exercise.id === exerciseId)) {
   return data;
  }
- return { ...data, active: { ...active, exerciseIds: [...active.exerciseIds, exerciseId] } };
+ return { ...data, active: { ...active, currentExerciseId: exerciseId, exerciseIds: [...active.exerciseIds, exerciseId] } };
+}
+
+export function currentExercise(session: Session, choices: Exercise[]) {
+ const candidates = [session.currentExerciseId, session.sets.at(-1)?.exerciseId, session.exerciseIds[0]];
+ return candidates.find(id => choices.some(e => e.id === id)) ?? '';
+}
+
+export function workoutProgress(session: Session, selected: string) {
+ // A free workout only includes exercises used in this session, never the entire library.
+ const counts = new Map<string, number>();
+ for (const set of session.sets) counts.set(set.exerciseId, (counts.get(set.exerciseId) ?? 0) + 1);
+ const ids = [...new Set([...session.exerciseIds, ...counts.keys(), ...(selected ? [selected] : [])])];
+ const exercises = ids.map(id => ({
+  id, logged: counts.get(id) ?? 0,
+  plan: session.planned?.find(e => e.exerciseId === id),
+ }));
+ // Without a set target, the first registered set counts the exercise once.
+ const total = exercises.reduce((sum, e) => sum + (e.plan?.sets ?? 1), 0);
+ const completed = exercises.reduce((sum, e) => sum + Math.min(e.logged, e.plan?.sets ?? 1), 0);
+ return { position: ids.indexOf(selected) + 1, exercises, completed, total };
 }
