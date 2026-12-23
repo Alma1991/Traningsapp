@@ -25,6 +25,46 @@ input, select, .primary, .secondary, .dark-button, .session-toggle b { font-size
 .finish-summary { background: #253020; color: var(--lime); border-radius: 10px; padding: 14px; }
 .finish-summary p { color: #e2ebdf; margin: 4px 0 0; }
 
+.about-forma { padding: 0 20px; overflow-wrap: anywhere; }
+.about-forma + .two-columns { margin-top: 0; }
+.about-forma summary {
+ display: flex;
+ align-items: center;
+ gap: 12px;
+ padding: 16px 0;
+ color: inherit;
+ line-height: 1.4;
+ list-style: none;
+}
+.about-forma summary::-webkit-details-marker { display: none; }
+.about-forma summary:focus-visible { outline: 2px solid var(--lime); border-radius: 6px; }
+.about-forma summary::after {
+ content: '';
+ flex: none;
+ width: 8px;
+ height: 8px;
+ margin: 0 4px 4px auto;
+ border: solid var(--lime);
+ border-width: 0 2px 2px 0;
+ transform: rotate(45deg);
+}
+.about-forma[open] > summary::after, .about-forma details[open] > summary::after { transform: rotate(225deg); margin-block: 4px 0; }
+.about-forma summary span { flex: 1; }
+.about-forma strong { font-size: 1.125rem; }
+.about-forma small { display: block; font-size: .9375rem; color: var(--muted); }
+.about-forma b { color: var(--lime); font-size: .9375rem; white-space: nowrap; }
+.about-forma > summary b { background: #253020; padding: 4px 9px; border-radius: 6px; }
+.about-forma h2, .about-forma details { border-top: 1px solid var(--line); margin: 0; }
+.about-forma h2 { font-size: 1.125rem; padding-top: 16px; }
+.about-forma ul { margin: 0 0 18px; padding-left: 20px; max-width: 72ch; font-size: .9375rem; line-height: 1.55; color: #d3ddd4; }
+.about-forma li { margin-top: 9px; }
+.about-forma li::marker { color: var(--lime); }
+@media (max-width: 380px) {
+ .about-forma { padding: 0 14px; }
+ .about-forma summary { gap: 9px; }
+ .about-forma img { display: none; }
+}
+
 .workout-dialog {
  width: min(480px, calc(100% - 32px));
  max-height: calc(100% - 32px);

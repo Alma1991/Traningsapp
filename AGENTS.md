@@ -15,6 +15,15 @@ Reglerna gäller hela projektet och all vidareutveckling.
 - `node_modules` och `dist` ska undantas från källkodsgranskningen.
 - När kontrollen ändras ska tester omfatta både förbjudna integrationer och tillåtna lokala resurser. Dokumentera kontrollens begränsningar; ett godkänt resultat är inte bevis på fullständig säkerhet.
 
+## Versionshantering inför publicering
+
+- Samla mindre ändringar i en gemensam uppdatering. Höj versionsnumret en gång för varje ny publicering av appen. Flera commits kan ingå i samma version.
+- Följ formatet `MAJOR.MINOR.PATCH`. Höj PATCH för rättningar och mindre förbättringar, MINOR för nya funktioner och MAJOR för en ny huvudversion eller inkompatibla ändringar. Nollställ lägre delar vid höjning av MINOR eller MAJOR.
+- Uppdatera `version` i `package.json`, båda posterna för appen i `package-lock.json` och rubriken i `README.md`. Vite hämtar appens version från `package.json`. En ny appversion ska inte i sig ändra formatversionen i IndexedDB eller säkerhetskopior.
+- Lägg den nya versionen först i `CHANGELOG.md` under dokumentrubriken. Använd rubriken `## vX.Y.Z – Kort titel` och en rad per ändring med `- ` följt av svensk klartext. Sammanfatta nyttan för användaren och behåll äldre versioner. Appen visar samma historik under **Mer → Om FORMA**.
+- Kör `npm test`, `npm run audit:local` och `npm run build` före publicering. Kontrollera versionsnumret och historiken i mobilvy och offline. Verifiera med testdata att sparade och pågående pass finns kvar efter uppdateringen.
+- En merge till `main` startar publicering på GitHub Pages. Invänta användarens godkännande innan merge eller direkt publicering.
+
 ## Lokal verifiering
 
 `npm run audit:local` granskar appkällor och körningsberoenden. `npm run build` kör granskningen först och stoppar vid fynd. `npm test` testar själva granskningen med Node.js inbyggda testverktyg. Inga av dessa kontroller behöver externa tjänster.

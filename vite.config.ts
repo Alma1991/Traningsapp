@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { version } from './package.json';
+import { parseChangelog } from './scripts/changelog.mjs';
+
+const changelog = readFileSync(new URL('./CHANGELOG.md', import.meta.url), 'utf8');
 
 export default defineConfig({
   plugins: [{
@@ -21,5 +24,6 @@ export default defineConfig({
   base: '/Traningsapp/',
   define: {
     __APP_VERSION__: JSON.stringify(version),
+    __RELEASES__: JSON.stringify(parseChangelog(changelog, version)),
   },
 });

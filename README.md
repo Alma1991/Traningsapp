@@ -1,4 +1,4 @@
-# FORMA v0.2.0
+# FORMA v0.2.1
 
 Fristående, mobilanpassad träningsapp med React, TypeScript och Vite. All användardata lagras i IndexedDB. Inga externa API:er, konton, molntjänster, webbtypsnitt eller analysverktyg används.
 
@@ -23,7 +23,13 @@ npm run dev
 
 Startsidan visar verklig data, utan påhittade träningsresultat. Ett litet övningsbibliotek finns från början. Data hör till webbläsarens origin: samma adress och port krävs för att se samma data. Exportera innan adress, webbläsare eller enhet byts.
 
-## Nytt i v0.2.0
+## Versionshistorik
+
+Öppna **Mer → Om FORMA** på mobilen eller **Inställningar → Om FORMA** på en större skärm. Den aktuella versionen visas först. Tryck på en äldre version för att läsa vad som ändrades.
+
+Vite hämtar versionsnumret från `package.json` och bygger in [versionshistoriken](CHANGELOG.md) i appen så att den kan läsas offline. Bygget avbryts om den senaste posten inte stämmer med versionsnumret. Rutinen för nya versioner finns i [AGENTS.md](AGENTS.md#versionshantering-inför-publicering).
+
+## Registrera och hantera pass
 
 ### Registrera löpning
 
@@ -93,4 +99,4 @@ Manuell kontroll:
 7. Testa mobilvy och offline efter första laddningen av produktionsbygget. Ladda om utan nät och kontrollera att aktiv övning och tid stämmer. Registrera en löpning och kontrollera tempo och historik.
 8. Testa att neka och godkänna borttagning av pågående pass, löpning och avslutat programpass. Kontrollera historik och program efter omladdning.
 
-`npm test` testar lokal granskning, träningsprogram, löpning, borttagning, timer, övningsprogression och säkerhetskopior utan nya paket. Lagringstestet använder en liten IndexedDB-testdubbel; verklig beständighet, mobil interaktion och service worker behöver även manuell webbläsarkontroll. Godkänd lokal källkodsgranskning är inte bevis på fullständig säkerhet.
+`npm test` testar versionshistorik, lokal granskning, träningsprogram, löpning, borttagning, timer, övningsprogression och säkerhetskopior utan nya paket. Lagringstestet använder en liten IndexedDB-testdubbel. Verklig beständighet, mobil interaktion och service worker behöver även manuell webbläsarkontroll. Godkänd lokal källkodsgranskning är inte bevis på fullständig säkerhet.
