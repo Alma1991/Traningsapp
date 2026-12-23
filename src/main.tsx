@@ -11,6 +11,10 @@ import { activityDetails, activityKind, addActivity, validActivity, type Activit
 import { RunningForm } from './RunningForm';
 import { ExerciseList, WorkoutStatus } from './WorkoutStatus';
 import { formatDuration, formatPace, recordRunning, removeSession, type RunningResult } from './sessions';
+import { WodHistory, WodPanel } from './WodPanel';
+import { GuideInfo, ProgramPreview } from './ProgramPreview';
+import { wodScore } from './wod';
+import { selectedProgram as programForSelection } from './workouts';
 import { AboutForma } from './AboutForma';
 import { WorkoutDialog } from './WorkoutDialog';
 
@@ -27,6 +31,7 @@ function App(){
  const [startMenu,setStartMenu] = useState<'options' | 'running' | 'saved' | 'program' | 'blocked' | {selection:WorkoutSelection; name:string}>();
  const [selectedProgram,setSelectedProgram] = useState<string>();
  const [editing,setEditing] = useState<string>();
+ const [workoutPart,setWorkoutPart] = useState<'main'|'wod'>();
  const [pendingFinish, setPendingFinish] = useState<WorkoutFinish>();
  const [review,setReview] = useState<Template>();
  const [addingExtra,setAddingExtra] = useState(false);
@@ -66,12 +71,17 @@ function App(){
  const active = d.active;
  const followed = followedPrograms(d);
  const confirmation = typeof startMenu === 'object' ? startMenu : undefined;
+ const selection = confirmation?.selection;
+ const preview = selection && (selection.kind === 'program' || selection.kind === 'catalog')
+  ? programForSelection(d,selection)?.weeks[selection.week]?.sessions[selection.session] : undefined;
  const { choices, extras } = active ? workoutExercises(active, d.exercises) : { choices: [], extras: [] };
  const selectedExercise = active ? currentExercise(active, choices) : '';
  const progress = active && workoutProgress(active, selectedExercise);
  const activity = activityKind(exerciseName(selectedExercise));
- const hasEntries = !!(active?.sets.length || active?.activities?.length);
- const singleActivity = !!activity && choices.length === 1 && (active?.planned?.[0]?.sets ?? 1) === 1 && !hasEntries;
+ const hasEntries = !!(active?.sets.length || active?.activities?.length || active?.wod?.result);
+ const unfinishedWod = !!active?.wod?.started && !active.wod.result;
+ const showWod = !!active?.wod && (workoutPart ? workoutPart === 'wod' : !!(active.wod.started || active.wod.result));
+ const singleActivity = !active?.wod && !!activity && choices.length === 1 && (active?.planned?.[0]?.sets ?? 1) === 1 && !hasEntries;
  const previousSet = page === 'workout' && selectedExercise &&
   d.sessions.slice().reverse().flatMap(s => s.sets).find(set => set.exerciseId === selectedExercise);
  const weekStart = new Date();weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-(weekStart.getDay()+6)%7);
@@ -109,6 +119,7 @@ function App(){
    });
    setData(next);
    if(blocked){setStartMenu('blocked');return;}
+   setWorkoutPart(undefined);
    setWeight('');
    setReps('');
    openWorkout();
@@ -197,6 +208,7 @@ function App(){
   if (!pendingFinish || active?.id !== pendingFinish.sessionId) return;
   if (await changeActive(current => confirmWorkoutFinish(current, pendingFinish))) {
    setPendingFinish(undefined);
+   if (active.program) setSelectedProgram(d.runs.find(r=>r.id===active.program?.runId)?.programId);
    setPage(active.program ? 'programs' : 'history');
    setNotice('Snyggt jobbat! Passet har sparats.');
   }
@@ -223,7 +235,7 @@ function App(){
  }
  async function requestRemoval(session: Session) {
   const message = session.finished
-   ? `Ta bort ”${session.name}” från ${date(session.finished)} ur historiken?${session.program ? ' Passet markeras som ogjort i programomgången.' : ''}`
+   ? `Ta bort ”${session.name}” från ${date(session.finished)} ur historiken?${session.program ? ' Passet räknas fortfarande som genomfört om det finns fler resultat för det i samma omgång.' : ''}`
    : `Avbryt och ta bort ”${session.name}”? Alla registreringar i det här passet försvinner.`;
   if (!confirm(message + ' Det går inte att ångra.')) return;
   const removed = session.finished
@@ -258,11 +270,13 @@ function App(){
     <span><b>{s.name}</b>
      <small>{date(s.finished!)} · {running
       ? <>{distance} · {formatDuration(running.durationSeconds)} <span className="session-pace">{formatPace(running)}</span></>
-      : [activitySummary, s.sets.length ? `${s.sets.length} set · ${volume(s).toLocaleString('sv-SE')} kg volym` : ''].filter(Boolean).join(' · ')}</small>
+      : [s.wod?.result && s.wod.plan.format+' · '+wodScore(s.wod),activitySummary, s.sets.length ? `${s.sets.length} set · ${volume(s).toLocaleString('sv-SE')} kg volym` : ''].filter(Boolean).join(' · ')}</small>
     </span>
     <span className="arrow" aria-hidden="true">{open ? '−' : '+'}</span>
    </button>
    {open && <div className="details">
+    {s.program && <p>Vecka {s.program.week+1} · Pass {s.program.session+1}</p>}
+    {s.wod?.result && <WodHistory session={s} history={d.sessions}/>}
     {activities.map((entry,i) => <div className="detail" key={entry.id}>
      <span>{activities.length > 1 && (i+1) + '. '}{exerciseName(entry.exerciseId)}<small>{activityDetails(entry, exerciseName(entry.exerciseId))}</small></span>
     </div>)}
@@ -325,14 +339,29 @@ function App(){
   </div>
  </>}
  {page==='workout' && active && progress && <>
-  <div className="eyebrow">{activity ? 'PÅGÅENDE PASS' : 'ETT SET I TAGET'}</div>
+  <div className="eyebrow">{active.program ? `VECKA ${active.program.week+1} · PASS ${active.program.session+1}` : activity ? 'PÅGÅENDE PASS' : 'ETT SET I TAGET'}</div>
   <h1>{active.name}<span>.</span></h1>
   <div className="workout-actions row">
    <p>Startat {new Date(active.started).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})}{!activity && <> · {active.sets.length} {active.sets.length === 1 ? 'registrerat' : 'registrerade'} set</>}</p>
    <button className="text-button danger" disabled={busy} onClick={() => requestRemoval(active)}>Avbryt pass</button>
   </div>
+  {active.wod && <div className="block-tabs" role="group" aria-label="Del av passet">
+   <button aria-pressed={!showWod} onClick={()=>setWorkoutPart('main')}>1 · {active.guide?.mainTitle??'Styrka'}</button>
+   <button aria-pressed={showWod} onClick={()=>setWorkoutPart('wod')}>2 · WOD{active.wod.result?' ✓':unfinishedWod?' •':''}</button>
+  </div>}
+  {active.guide && !showWod && <details className="card guide">
+   <summary>Uppvärmning och instruktioner</summary>
+   <GuideInfo guide={active.guide}/>
+   <p>Ta sedan {active.guide.transitionMinutes} min för att prova stationerna inför WOD.</p>
+  </details>}
   <div className={singleActivity ? 'workout single-activity' : 'two-columns workout'}>
-   <section className="card" ref={workoutForm}>
+   {active.wod && <div hidden={!showWod}>
+    <WodPanel session={active} history={d.sessions} busy={busy} save={wod=>changeActive((current,session)=>{
+     if (JSON.stringify(session.wod)!==JSON.stringify(active.wod)) throw new Error('WOD har ändrats. Ladda om passet.');
+     return {...current,active:{...session,wod}};
+    })}/>
+   </div>}
+   <section className="card" ref={workoutForm} hidden={showWod}>
     <WorkoutStatus session={active} progress={progress} name={exerciseName(selectedExercise)}/>
     {(!activity || choices.length > 1) && <label>Övning
       <select required disabled={busy} value={selectedExercise} onChange={e => selectExercise(e.target.value)}>
@@ -362,7 +391,8 @@ function App(){
    </section>
    {!singleActivity && <div>
     <section className="card">
-     <h2>{activity || active.activities?.length ? 'Registrerat' : 'Registrerade set'}</h2>
+     <h2>{active.wod || activity || active.activities?.length ? 'Registrerat' : 'Registrerade set'}</h2>
+     {active.wod?.result && <p className="score-line">{active.wod.plan.format} · {wodScore(active.wod)}</p>}
      {active.activities?.map((entry,i) => <div className="detail" key={entry.id}>
       <span>{i+1}. {exerciseName(entry.exerciseId)}<small>{activityDetails(entry, exerciseName(entry.exerciseId))}</small></span>
       <button className="icon-button" aria-label={`Ta bort aktivitet ${i+1}`} disabled={busy} onClick={() => changeActive((current, session) => ({
@@ -375,13 +405,17 @@ function App(){
        ...current, active: {...session, sets: session.sets.filter(s => s.id !== x.id)},
       }))}>×</button>
      </div>)}
-     {!hasEntries && <p>{activity ? 'Dina aktiviteter visas här när du sparar dem.' : 'Dina set visas här när du sparar dem.'}</p>}
-     <button className="primary" disabled={busy || !hasEntries} onClick={() => requestFinish()}>Avsluta och spara passet →</button>
+     {!hasEntries && !active.wod && <p>{activity ? 'Dina aktiviteter visas här när du sparar dem.' : 'Dina set visas här när du sparar dem.'}</p>}
+     {active.wod && !active.wod.result && (!showWod ?
+      <button className="secondary" onClick={()=>{setWorkoutPart('wod');window.scrollTo(0,0);}}>
+       {unfinishedWod?'Fortsätt':'Gå till'} WOD · {active.wod.plan.format} →
+      </button> : <p>Spara WOD-resultatet i passet innan du avslutar.</p>)}
+     <button className="primary" disabled={busy || !hasEntries || unfinishedWod} onClick={() => requestFinish()}>Avsluta och spara passet →</button>
     </section>
-    <ExerciseList progress={progress} exerciseName={exerciseName} busy={busy} select={id => {
+    {!showWod && <ExerciseList progress={progress} exerciseName={exerciseName} busy={busy} select={id => {
      selectExercise(id);
      workoutForm.current?.scrollIntoView({block: 'start'});
-    }}/>
+    }}/>}
    </div>}
   </div>
  </>}
@@ -404,6 +438,7 @@ function App(){
   <div className="finish-summary">
    <strong>{active.name}</strong>
    <p>{finishSummary(active, progress, pendingFinish.activity)}</p>
+   {active.wod && <p>{active.wod.result ? active.wod.plan.format+' · '+wodScore(active.wod) : 'WOD saknar resultat. Vill du avsluta ändå?'}</p>}
   </div>
   <p>{active.program ? 'Passet sparas i historiken och markeras som genomfört i programmet.' : 'Passet sparas i din träningshistorik.'}</p>
   {error && <p className="message error" role="alert">{error}</p>}
@@ -415,6 +450,8 @@ function App(){
   {error&&<p className="message error" role="alert">{error}</p>}
   {confirmation&&<>
    <p>Vill du starta <strong>{confirmation.name}</strong>?</p>
+   {confirmation.selection.kind==='catalog' && <p>Du börjar också följa programmet när du bekräftar.</p>}
+   {preview && <details className="session-preview"><summary>Visa övningar och upplägg</summary><ProgramPreview session={preview}/></details>}
    <button className="primary" disabled={busy} onClick={startConfirmed}>Ja, starta pass</button>
   </>}
   {startMenu==='blocked'&&active&&<>
@@ -429,20 +466,22 @@ function App(){
    {d.templates.length>0
     ? <button className="secondary" onClick={()=>setStartMenu('saved')}>Mina sparade pass</button>
     : <p>Du har inga sparade pass ännu. Skapa ett under Mina pass.</p>}
-   {followed.some(item=>item.next)
+   {followed.length
     ? <button className="secondary" onClick={()=>setStartMenu('program')}>Mina träningsprogram</button>
-    : <p>{followed.length?'Alla pass i dina följda träningsprogram är genomförda.':'Du följer inga träningsprogram ännu. Välj ett under Program.'}</p>}
+    : <p>Du följer inga träningsprogram ännu. Välj ett under Program.</p>}
   </>}
   {startMenu==='saved'&&d.templates.map(t=><button className="secondary" key={t.id} disabled={busy} onClick={()=>requestStart({kind:'saved',templateId:t.id})}>{t.name}</button>)}
-  {startMenu==='program'&&followed.filter(item=>item.next).map(({program,run,next})=><section key={run.id}>
+  {startMenu==='program'&&followed.map(({program,run,next})=><section key={run.id}>
    <h3>{program.name}</h3>
-   {program.weeks.map((week,wi)=>week.sessions.map((session,si)=>{
-    if(run.completed.some(c=>c.week===wi&&c.session===si))return null;
+   {program.weeks.map((week,wi)=><details key={wi} open={wi===(next?.week??0)}>
+    <summary>{week.name} · {week.sessions.length} pass</summary>
+    {week.sessions.map((session,si)=>{
+    const done=run.completed.some(c=>c.week===wi&&c.session===si);
     const recommended=wi===next?.week&&si===next.session;
     return <button className="secondary" key={wi+'-'+si} disabled={busy} onClick={()=>requestStart({kind:'program',runId:run.id,week:wi,session:si})}>
-     {recommended?'Nästa pass · ':''}{week.name}, pass {si+1} · {session.name}
+     {done?'✓ Kör igen · ':recommended?'Nästa pass · ':'Ej genomfört · '}{week.name}, pass {si+1} · {session.name}
     </button>;
-   }))}
+   })}</details>)}
   </section>)}
   {(startMenu==='saved'||startMenu==='program')&&<button className="secondary" disabled={busy} onClick={()=>{setError('');setStartMenu('options');}}>Tillbaka</button>}
  </WorkoutDialog>}

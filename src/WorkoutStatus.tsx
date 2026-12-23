@@ -5,7 +5,7 @@ import type { Session } from './storage';
 import type { PlannedExercise } from './programs';
 import type { workoutProgress } from './workouts';
 
-function WorkoutTimer({started}: {started: string}) {
+export function WorkoutTimer({started}: {started: string}) {
  const [seconds, setSeconds] = useState(() => elapsedSeconds(started));
  useEffect(() => {
   const refresh = () => setSeconds(elapsedSeconds(started));
@@ -50,6 +50,7 @@ export function WorkoutStatus({session, progress, name}: {session: Session; prog
   </div>
   <h2>{current ? name : 'Välj en övning'}</h2>
   {current?.plan && !single && <p>{target(current.plan)}<br/>{current.logged} av {current.plan.sets} {kind ? 'klara' : 'set i övningen'}</p>}
+  {current?.plan?.cue && <p className="exercise-cue">{current.plan.cue}</p>}
   <progress aria-label={label} value={completed} max={total || 1}/>
   <small>{single && total === 1 ? (completed ? 'Klar' : 'Pågår') : total ? `${completed} av ${total} ${label}` : 'Inga registrerade set ännu'}</small>
  </div>;

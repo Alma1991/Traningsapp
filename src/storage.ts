@@ -3,6 +3,7 @@ import { isRunningResult } from './sessions';
 import type { RunningResult } from './sessions';
 import { parseProgram } from './programs';
 import type { Program, Run, ProgramLink, PlannedExercise } from './programs';
+import { validGuide, validWod, sameWod, type WodState, type Guide } from './wod';
 export type Exercise = { id: string; name: string };
 export type Template = { id: string; name: string; exercises: string[]; day: number | null };
 export type SetEntry = { id: string; exerciseId: string; weight: number; reps: number; done?: boolean };
@@ -19,6 +20,8 @@ export type Session = {
  running?: RunningResult;
  program?: ProgramLink;
  planned?: PlannedExercise[];
+ guide?: Guide;
+ wod?: WodState;
 };
 export type Data = { version: 1; programs: Program[]; runs: Run[]; followedRunIds: string[]; exercises: Exercise[]; templates: Template[]; sessions: Session[]; active: Session | null };
 type StoredData = Omit<Data, 'followedRunIds'> & { followedRunIds?: string[]; activeRunId?: string | null };
@@ -117,11 +120,15 @@ function validatePrograms(raw: StoredData): boolean {
  if(followed.some(run=>!run)||new Set(followed.map(run=>run?.programId)).size!==followed.length)return false;
  for(const s of [...d.sessions,...(d.active?[d.active]:[])]){
  if(s.sets.some(x=>x.done!==undefined&&typeof x.done!=='boolean'))return false;
+ if (s.guide !== undefined && (!s.program || !validGuide(s.guide))) return false;
+ if (s.wod !== undefined && (!s.program || !validWod(s.wod) || (s.finished && s.wod.started && !s.wod.result))) return false;
  if(s.program){
  const r=d.runs.find(r=>r.id===s.program!.runId),p=d.programs.find(p=>p.id===r?.programId);
  if(!r||!p||!Number.isInteger(s.program.week)||!Number.isInteger(s.program.session)||!p.weeks[s.program.week]?.sessions[s.program.session])return false;
- if(!s.finished && (!d.followedRunIds.includes(r.id)||r.completed.some(c=>c.week===s.program!.week&&c.session===s.program!.session)))return false;
- if(s.finished&&!r.completed.some(c=>c.sessionId===s.id))return false;
+ const plan=p.weeks[s.program.week].sessions[s.program.session].wod;
+ if (s.wod && (!plan || !sameWod(plan,s.wod.plan))) return false;
+ if(!s.finished && !d.followedRunIds.includes(r.id))return false;
+ if(s.finished&&!r.completed.some(c=>c.week===s.program!.week&&c.session===s.program!.session))return false;
  }
  if(s.planned){parseProgram({id:'validation',name:'validation',weeks:[{name:'validation',sessions:[{name:'validation',exercises:s.planned}]}]});if(s.planned.some(e=>!s.exerciseIds.includes(e.exerciseId)))return false;}
  }

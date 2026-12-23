@@ -1,0 +1,1531 @@
+{
+  "id": "forma-strength-wod-8",
+  "name": "FORMA Strength & WOD",
+  "weeks": [
+    {
+      "name": "Vecka 1",
+      "focus": "Teknik och startvikter",
+      "sessions": [
+        {
+          "name": "Knäböj och benstyrka",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min cykel, 2 varv med 6 knäböj utan vikt och 4 utfall per ben. Avsluta med två lätta stegringsset om 5 knäböj.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 23,
+            "coaching": "Välj en startvikt som lämnar 4 rena repetitioner i reserv. Skriv upp vikt och skalning. Vila 2 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Knäböj",
+              "sets": 3,
+              "totalReps": 18,
+              "cue": "Spänn bålen och håll hela foten i golvet."
+            },
+            {
+              "name": "Utfall",
+              "sets": 2,
+              "totalReps": 20,
+              "cue": "5 per ben, växla sida. Ta stöd vid behov."
+            },
+            {
+              "name": "Rumänska marklyft",
+              "sets": 2,
+              "totalReps": 16,
+              "cue": "Mjuk knävinkel. Håll ryggen neutral och vänd när baksida lår stramar."
+            }
+          ],
+          "wod": {
+            "format": "AMRAP",
+            "name": "Baslinjen",
+            "minutes": 10,
+            "moves": [
+              "8 kettlebellsvingar",
+              "6 armhävningar",
+              "10 situps"
+            ],
+            "instructions": "Gör så många hela varv som möjligt på 10 min. Vila kort vid behov. Håll 7/10 i ansträngning. Upprepa vecka 1, 5 och 8 med samma vikt och övningsvarianter.",
+            "scale": "Välj lätt kettlebell eller gör höftlyft. Ta armhävningar mot bänk och korta situps.",
+            "benchmark": true
+          }
+        },
+        {
+          "name": "Bänkpress och överkropp",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min lätt rodd, 2 varv med 8 banddrag och 5 armhävningar mot bänk. Avsluta med två lätta set om 5 reps i bänkpress.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 23,
+            "coaching": "Välj en startvikt som lämnar 4 rena repetitioner i reserv. Skriv upp vikt och skalning. Vila 2 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Bänkpress",
+              "sets": 3,
+              "totalReps": 18,
+              "cue": "Använd säkerhetsarmar eller passare. Sänk stången lugnt."
+            },
+            {
+              "name": "Chins",
+              "sets": 2,
+              "totalReps": 10,
+              "cue": "Använd gummiband eller byt till ringrodd."
+            },
+            {
+              "name": "Hantelrodd",
+              "sets": 2,
+              "totalReps": 32,
+              "cue": "8 per sida med stöd mot bänk."
+            }
+          ],
+          "wod": {
+            "format": "EMOM",
+            "name": "Press och puls",
+            "minutes": 9,
+            "moves": [
+              "6 pushpress med lätta hantlar",
+              "8 step-ups på låg låda",
+              "30 s roddmaskin"
+            ],
+            "instructions": "Börja på ny minut och växla station i listans ordning. Upprepa 3 gånger. Jobba högst 40 s, vila resten av minuten. Sikta på 6/10.",
+            "scale": "Pressa sittande med lättare vikter och använd ett lågt trappsteg."
+          }
+        },
+        {
+          "name": "Kondition och cirkelträning",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "5 min gång eller lätt rodd. Gör 2 varv med 6 step-ups per ben, 6 höftlyft och 5 armhävningar mot bänk.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Kondition",
+            "mainMinutes": 21,
+            "coaching": "Håll 6/10 i ansträngning under intervallerna. Håll samma fart från första till sista. Avsluta med bärövning och bål."
+          },
+          "exercises": [
+            {
+              "name": "Roddmaskin",
+              "sets": 4,
+              "totalReps": null,
+              "cue": "120 s per intervall, vila 60 s. Logga varje arbetsperiod. Byt till rask gång vid behov."
+            },
+            {
+              "name": "Farmers walk",
+              "sets": 2,
+              "totalReps": null,
+              "cue": "Gå 30 m per set (0,03 km). Bär lätt med hög hållning. Vila 45 s."
+            },
+            {
+              "name": "Situps",
+              "sets": 2,
+              "totalReps": 20,
+              "cue": "Lugnt tempo. Gör korta situps vid behov. Vila 30 s."
+            }
+          ],
+          "wod": {
+            "format": "Intervaller",
+            "name": "Håll rytmen",
+            "minutes": 12,
+            "rounds": 12,
+            "workSeconds": 30,
+            "restSeconds": 30,
+            "moves": [
+              "Farmers walk med lätta hantlar",
+              "Step-ups i jämn takt",
+              "Situps"
+            ],
+            "instructions": "Växla station efter varje intervall. Arbeta i 30 s, vila eller gå i 30 s. Håll 6/10 i alla 12 intervaller.",
+            "scale": "Bär utan vikt, välj lägre steg och korta rörelsebanan i situps."
+          }
+        },
+        {
+          "name": "Marklyft och helkropp",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min rask gång, 2 varv med 8 höftfällningar och 6 höftlyft. Avsluta med två lätta stegringsset om 4 marklyft.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 23,
+            "coaching": "Välj en startvikt som lämnar 4 rena repetitioner i reserv. Skriv upp vikt och skalning. Vila 2 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Marklyft",
+              "sets": 3,
+              "totalReps": 15,
+              "cue": "Starta om från golvet mellan reps. Höj stången på block vid behov."
+            },
+            {
+              "name": "Militärpress",
+              "sets": 2,
+              "totalReps": 12,
+              "cue": "Spänn bålen. Välj lätta hantlar vid behov."
+            },
+            {
+              "name": "Utfall",
+              "sets": 2,
+              "totalReps": 20,
+              "cue": "Kliv bakåt, 5 per ben. Håll i ett stöd vid behov."
+            }
+          ],
+          "wod": {
+            "format": "For Time",
+            "name": "Tre steg",
+            "minutes": 12,
+            "rounds": 3,
+            "moves": [
+              "150 m löpning",
+              "8 wall balls",
+              "6 burpees"
+            ],
+            "instructions": "Gör 3 varv på tid med kontrollerad teknik. Vila vid behov. Bryt vid 12 min. Håll högst 7/10. Upprepa vecka 1, 5 och 8 med samma vikt och övningsvarianter.",
+            "scale": "Gå raskt, gör knäböj med lätt boll och kliv bakåt i burpees utan hopp.",
+            "benchmark": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vecka 2",
+      "focus": "Lite mer volym",
+      "sessions": [
+        {
+          "name": "Knäböj och benstyrka",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min cykel, 2 varv med 6 knäböj utan vikt och 4 utfall per ben. Avsluta med två lätta stegringsset om 5 knäböj.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 25,
+            "coaching": "Behåll startvikten och lägg till ett set i huvudlyftet. Lämna 3–4 repetitioner i reserv. Vila 2 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Knäböj",
+              "sets": 4,
+              "totalReps": 24,
+              "cue": "Spänn bålen och håll hela foten i golvet."
+            },
+            {
+              "name": "Frontböj",
+              "sets": 2,
+              "totalReps": 10,
+              "cue": "Lätt vikt, höga armbågar. Byt till goblet squat vid behov."
+            },
+            {
+              "name": "Rumänska marklyft",
+              "sets": 2,
+              "totalReps": 16,
+              "cue": "Mjuk knävinkel. Håll ryggen neutral och vänd när baksida lår stramar."
+            }
+          ],
+          "wod": {
+            "format": "Rounds",
+            "name": "Ben och bål",
+            "minutes": 12,
+            "rounds": 3,
+            "moves": [
+              "8 utfall bakåt totalt",
+              "10 situps",
+              "150 m roddmaskin"
+            ],
+            "instructions": "Gör 3 jämna varv. Vila 60 s mellan varv. Sikta på 6/10 och avsluta senast efter 12 min.",
+            "scale": "Håll i ett stöd under utfallen och ro lugnare."
+          }
+        },
+        {
+          "name": "Bänkpress och överkropp",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min lätt rodd, 2 varv med 8 banddrag och 5 armhävningar mot bänk. Avsluta med två lätta set om 5 reps i bänkpress.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 25,
+            "coaching": "Behåll startvikten och lägg till ett set i huvudlyftet. Lämna 3–4 repetitioner i reserv. Vila 2 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Bänkpress",
+              "sets": 4,
+              "totalReps": 24,
+              "cue": "Använd säkerhetsarmar eller passare. Sänk stången lugnt."
+            },
+            {
+              "name": "Chins",
+              "sets": 2,
+              "totalReps": 10,
+              "cue": "Använd gummiband eller byt till ringrodd."
+            },
+            {
+              "name": "Hantelrodd",
+              "sets": 2,
+              "totalReps": 32,
+              "cue": "8 per sida med stöd mot bänk."
+            }
+          ],
+          "wod": {
+            "format": "AMRAP",
+            "name": "Dra och tryck",
+            "minutes": 11,
+            "moves": [
+              "6 hantelryck totalt, växla arm",
+              "8 armhävningar",
+              "12 knäböj utan vikt"
+            ],
+            "instructions": "Gör så många hela varv som möjligt på 11 min. Vila kort vid behov. Håll 7/10 i ansträngning.",
+            "scale": "Byt ryck mot lätt hantelrodd och ta armhävningar mot bänk."
+          }
+        },
+        {
+          "name": "Kondition och cirkelträning",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "5 min gång eller lätt rodd. Gör 2 varv med 6 step-ups per ben, 6 höftlyft och 5 armhävningar mot bänk.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Kondition",
+            "mainMinutes": 23,
+            "coaching": "Håll 6/10 i ansträngning under intervallerna. Håll samma fart från första till sista. Avsluta med bärövning och bål."
+          },
+          "exercises": [
+            {
+              "name": "Löpning",
+              "sets": 5,
+              "totalReps": null,
+              "cue": "120 s per intervall, vila 60 s. Logga varje arbetsperiod. Byt till rask gång vid behov."
+            },
+            {
+              "name": "Farmers walk",
+              "sets": 2,
+              "totalReps": null,
+              "cue": "Gå 30 m per set (0,03 km). Bär lätt med hög hållning. Vila 45 s."
+            },
+            {
+              "name": "Situps",
+              "sets": 2,
+              "totalReps": 20,
+              "cue": "Lugnt tempo. Gör korta situps vid behov. Vila 30 s."
+            }
+          ],
+          "wod": {
+            "format": "EMOM",
+            "name": "Tre stationer",
+            "minutes": 12,
+            "moves": [
+              "30 s löpning",
+              "20 m farmers walk",
+              "6 burpees"
+            ],
+            "instructions": "Börja på ny minut och växla station i listans ordning. Upprepa 4 gånger. Jobba högst 40 s, vila resten av minuten. Sikta på 7/10.",
+            "scale": "Gå i stället för att springa. Bär lätt och kliv bakåt utan hopp."
+          }
+        },
+        {
+          "name": "Marklyft och helkropp",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min rask gång, 2 varv med 8 höftfällningar och 6 höftlyft. Avsluta med två lätta stegringsset om 4 marklyft.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 25,
+            "coaching": "Behåll startvikten och lägg till ett set i huvudlyftet. Lämna 3–4 repetitioner i reserv. Vila 2 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Marklyft",
+              "sets": 4,
+              "totalReps": 20,
+              "cue": "Starta om från golvet mellan reps. Höj stången på block vid behov."
+            },
+            {
+              "name": "Militärpress",
+              "sets": 2,
+              "totalReps": 12,
+              "cue": "Spänn bålen. Välj lätta hantlar vid behov."
+            },
+            {
+              "name": "Utfall",
+              "sets": 2,
+              "totalReps": 20,
+              "cue": "Kliv bakåt, 5 per ben. Håll i ett stöd vid behov."
+            }
+          ],
+          "wod": {
+            "format": "For Time",
+            "name": "Lådan",
+            "minutes": 12,
+            "rounds": 3,
+            "moves": [
+              "8 box jumps, kliv ned",
+              "8 lätta thrusters",
+              "150 m roddmaskin"
+            ],
+            "instructions": "Gör 3 varv på tid med kontrollerad teknik. Vila vid behov. Bryt vid 12 min. Håll högst 7/10.",
+            "scale": "Gör step-ups och byt thrusters mot knäböj med en lätt hantel."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vecka 3",
+      "focus": "Ökad belastning",
+      "sessions": [
+        {
+          "name": "Knäböj och benstyrka",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min cykel, 2 varv med 6 knäböj utan vikt och 4 utfall per ben. Avsluta med två lätta stegringsset om 5 knäböj.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 26,
+            "coaching": "Höj huvudlyftet 2–5 % om alla set var stabila, annars behåll vikten. Lämna 3 repetitioner i reserv. Vila 2–3 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Knäböj",
+              "sets": 4,
+              "totalReps": 20,
+              "cue": "Spänn bålen och håll hela foten i golvet."
+            },
+            {
+              "name": "Utfall",
+              "sets": 3,
+              "totalReps": 30,
+              "cue": "5 per ben, växla sida. Ta stöd vid behov."
+            },
+            {
+              "name": "Rumänska marklyft",
+              "sets": 3,
+              "totalReps": 24,
+              "cue": "Mjuk knävinkel. Håll ryggen neutral och vänd när baksida lår stramar."
+            }
+          ],
+          "wod": {
+            "format": "EMOM",
+            "name": "Stabila landningar",
+            "minutes": 12,
+            "moves": [
+              "5 box jumps, kliv ned",
+              "8 armhävningar",
+              "30 s roddmaskin"
+            ],
+            "instructions": "Börja på ny minut och växla station i listans ordning. Upprepa 4 gånger. Jobba högst 40 s, vila resten av minuten. Sikta på 7/10.",
+            "scale": "Använd låga step-ups och en bänk för armhävningar."
+          }
+        },
+        {
+          "name": "Bänkpress och överkropp",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min lätt rodd, 2 varv med 8 banddrag och 5 armhävningar mot bänk. Avsluta med två lätta set om 5 reps i bänkpress.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 26,
+            "coaching": "Höj huvudlyftet 2–5 % om alla set var stabila, annars behåll vikten. Lämna 3 repetitioner i reserv. Vila 2–3 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Bänkpress",
+              "sets": 4,
+              "totalReps": 20,
+              "cue": "Använd säkerhetsarmar eller passare. Sänk stången lugnt."
+            },
+            {
+              "name": "Chins",
+              "sets": 3,
+              "totalReps": 15,
+              "cue": "Använd gummiband eller byt till ringrodd."
+            },
+            {
+              "name": "Hantelrodd",
+              "sets": 3,
+              "totalReps": 48,
+              "cue": "8 per sida med stöd mot bänk."
+            }
+          ],
+          "wod": {
+            "format": "For Time",
+            "name": "Överkropp i fart",
+            "minutes": 12,
+            "rounds": 3,
+            "moves": [
+              "4 chins",
+              "10 lätta wall balls",
+              "120 m löpning"
+            ],
+            "instructions": "Gör 3 varv på tid med kontrollerad teknik. Vila vid behov. Bryt vid 12 min. Håll högst 7/10.",
+            "scale": "Använd gummiband eller ringrodd, sänk bollmålet och varva gång med jogg."
+          }
+        },
+        {
+          "name": "Kondition och cirkelträning",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "5 min gång eller lätt rodd. Gör 2 varv med 6 step-ups per ben, 6 höftlyft och 5 armhävningar mot bänk.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Kondition",
+            "mainMinutes": 23,
+            "coaching": "Håll 7/10 i ansträngning under intervallerna. Håll samma fart från första till sista. Avsluta med bärövning och bål."
+          },
+          "exercises": [
+            {
+              "name": "Roddmaskin",
+              "sets": 5,
+              "totalReps": null,
+              "cue": "120 s per intervall, vila 45 s. Logga varje arbetsperiod. Byt till rask gång vid behov."
+            },
+            {
+              "name": "Farmers walk",
+              "sets": 3,
+              "totalReps": null,
+              "cue": "Gå 30 m per set (0,03 km). Bär lätt med hög hållning. Vila 45 s."
+            },
+            {
+              "name": "Situps",
+              "sets": 3,
+              "totalReps": 30,
+              "cue": "Lugnt tempo. Gör korta situps vid behov. Vila 30 s."
+            }
+          ],
+          "wod": {
+            "format": "Rounds",
+            "name": "Bär och förflytta",
+            "minutes": 15,
+            "rounds": 4,
+            "moves": [
+              "25 m farmers walk",
+              "6 hantelryck totalt",
+              "8 utfall totalt",
+              "8 situps"
+            ],
+            "instructions": "Gör 4 jämna varv. Vila 60 s mellan varv. Sikta på 7/10 och avsluta senast efter 15 min.",
+            "scale": "Bär lättare vikter, ersätt ryck med rodd och ta stöd i utfall."
+          }
+        },
+        {
+          "name": "Marklyft och helkropp",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min rask gång, 2 varv med 8 höftfällningar och 6 höftlyft. Avsluta med två lätta stegringsset om 4 marklyft.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 26,
+            "coaching": "Höj huvudlyftet 2–5 % om alla set var stabila, annars behåll vikten. Lämna 3 repetitioner i reserv. Vila 2–3 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Marklyft",
+              "sets": 4,
+              "totalReps": 16,
+              "cue": "Starta om från golvet mellan reps. Höj stången på block vid behov."
+            },
+            {
+              "name": "Militärpress",
+              "sets": 3,
+              "totalReps": 18,
+              "cue": "Spänn bålen. Välj lätta hantlar vid behov."
+            },
+            {
+              "name": "Utfall",
+              "sets": 3,
+              "totalReps": 30,
+              "cue": "Kliv bakåt, 5 per ben. Håll i ett stöd vid behov."
+            }
+          ],
+          "wod": {
+            "format": "AMRAP",
+            "name": "Helkropp",
+            "minutes": 10,
+            "moves": [
+              "6 burpees",
+              "8 lätta pushpress",
+              "10 step-ups totalt"
+            ],
+            "instructions": "Gör så många hela varv som möjligt på 10 min. Vila kort vid behov. Håll 7/10 i ansträngning.",
+            "scale": "Kliv bakåt utan hopp. Pressa med lättare hantlar och sänk lådan."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vecka 4",
+      "focus": "Återhämtning",
+      "sessions": [
+        {
+          "name": "Knäböj och benstyrka",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min cykel, 2 varv med 6 knäböj utan vikt och 4 utfall per ben. Avsluta med två lätta stegringsset om 5 knäböj.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 19,
+            "coaching": "Sänk vikterna cirka 15 % från vecka 3. Rör dig lugnt och lämna minst 4 repetitioner i reserv. Vila 2 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Knäböj",
+              "sets": 2,
+              "totalReps": 10,
+              "cue": "Spänn bålen och håll hela foten i golvet."
+            },
+            {
+              "name": "Utfall",
+              "sets": 2,
+              "totalReps": 20,
+              "cue": "5 per ben, växla sida. Ta stöd vid behov."
+            },
+            {
+              "name": "Rumänska marklyft",
+              "sets": 2,
+              "totalReps": 16,
+              "cue": "Mjuk knävinkel. Håll ryggen neutral och vänd när baksida lår stramar."
+            }
+          ],
+          "wod": {
+            "format": "Rounds",
+            "name": "Lugn kontroll",
+            "minutes": 10,
+            "rounds": 2,
+            "moves": [
+              "10 höftlyft",
+              "8 step-ups totalt",
+              "8 situps"
+            ],
+            "instructions": "Gör 2 jämna varv. Vila 60 s mellan varv. Sikta på 5/10 och avsluta senast efter 10 min.",
+            "scale": "Gör höftlyft utan vikt, använd låg låda och gör korta situps."
+          }
+        },
+        {
+          "name": "Bänkpress och överkropp",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min lätt rodd, 2 varv med 8 banddrag och 5 armhävningar mot bänk. Avsluta med två lätta set om 5 reps i bänkpress.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 19,
+            "coaching": "Sänk vikterna cirka 15 % från vecka 3. Rör dig lugnt och lämna minst 4 repetitioner i reserv. Vila 2 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Bänkpress",
+              "sets": 2,
+              "totalReps": 10,
+              "cue": "Använd säkerhetsarmar eller passare. Sänk stången lugnt."
+            },
+            {
+              "name": "Chins",
+              "sets": 2,
+              "totalReps": 10,
+              "cue": "Använd gummiband eller byt till ringrodd."
+            },
+            {
+              "name": "Hantelrodd",
+              "sets": 2,
+              "totalReps": 32,
+              "cue": "8 per sida med stöd mot bänk."
+            }
+          ],
+          "wod": {
+            "format": "EMOM",
+            "name": "Lätt puls",
+            "minutes": 8,
+            "moves": [
+              "25 s roddmaskin",
+              "6 armhävningar mot bänk"
+            ],
+            "instructions": "Börja på ny minut och växla station i listans ordning. Upprepa 4 gånger. Jobba högst 40 s, vila resten av minuten. Sikta på 5/10.",
+            "scale": "Ro i samtalstempo och höj stödet för händerna."
+          }
+        },
+        {
+          "name": "Kondition och cirkelträning",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "5 min gång eller lätt rodd. Gör 2 varv med 6 step-ups per ben, 6 höftlyft och 5 armhävningar mot bänk.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Kondition",
+            "mainMinutes": 19,
+            "coaching": "Håll 5/10 i ansträngning under intervallerna. Håll samma fart från första till sista. Avsluta med bärövning och bål."
+          },
+          "exercises": [
+            {
+              "name": "Löpning",
+              "sets": 4,
+              "totalReps": null,
+              "cue": "90 s per intervall, vila 90 s. Logga varje arbetsperiod. Byt till rask gång vid behov."
+            },
+            {
+              "name": "Farmers walk",
+              "sets": 2,
+              "totalReps": null,
+              "cue": "Gå 30 m per set (0,03 km). Bär lätt med hög hållning. Vila 45 s."
+            },
+            {
+              "name": "Situps",
+              "sets": 2,
+              "totalReps": 20,
+              "cue": "Lugnt tempo. Gör korta situps vid behov. Vila 30 s."
+            }
+          ],
+          "wod": {
+            "format": "Intervaller",
+            "name": "Aktiv vila",
+            "minutes": 8,
+            "rounds": 8,
+            "workSeconds": 20,
+            "restSeconds": 40,
+            "moves": [
+              "Rask gång",
+              "Lätt farmers walk"
+            ],
+            "instructions": "Växla station efter varje intervall. Arbeta i 20 s, vila eller gå i 40 s. Håll 5/10 i alla 8 intervaller.",
+            "scale": "Gå långsammare och bär utan extra vikt."
+          }
+        },
+        {
+          "name": "Marklyft och helkropp",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min rask gång, 2 varv med 8 höftfällningar och 6 höftlyft. Avsluta med två lätta stegringsset om 4 marklyft.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 19,
+            "coaching": "Sänk vikterna cirka 15 % från vecka 3. Rör dig lugnt och lämna minst 4 repetitioner i reserv. Vila 2 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Marklyft",
+              "sets": 2,
+              "totalReps": 8,
+              "cue": "Starta om från golvet mellan reps. Höj stången på block vid behov."
+            },
+            {
+              "name": "Militärpress",
+              "sets": 2,
+              "totalReps": 12,
+              "cue": "Spänn bålen. Välj lätta hantlar vid behov."
+            },
+            {
+              "name": "Utfall",
+              "sets": 2,
+              "totalReps": 20,
+              "cue": "Kliv bakåt, 5 per ben. Håll i ett stöd vid behov."
+            }
+          ],
+          "wod": {
+            "format": "Rounds",
+            "name": "Mjuk avslutning",
+            "minutes": 10,
+            "rounds": 2,
+            "moves": [
+              "100 m lätt jogg",
+              "8 knäböj utan vikt",
+              "6 armhävningar"
+            ],
+            "instructions": "Gör 2 jämna varv. Vila 60 s mellan varv. Sikta på 5/10 och avsluta senast efter 10 min.",
+            "scale": "Gå hela sträckan, böj till bänk och placera händerna mot vägg."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vecka 5",
+      "focus": "Tyngre styrka",
+      "sessions": [
+        {
+          "name": "Knäböj och benstyrka",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min cykel, 2 varv med 6 knäböj utan vikt och 4 utfall per ben. Avsluta med två lätta stegringsset om 5 knäböj.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 26,
+            "coaching": "Utgå från vecka 3. Höj bara om tekniken håller och du har 2–3 repetitioner i reserv. Vila 2–3 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Knäböj",
+              "sets": 4,
+              "totalReps": 16,
+              "cue": "Spänn bålen och håll hela foten i golvet."
+            },
+            {
+              "name": "Frontböj",
+              "sets": 2,
+              "totalReps": 10,
+              "cue": "Lätt vikt, höga armbågar. Byt till goblet squat vid behov."
+            },
+            {
+              "name": "Rumänska marklyft",
+              "sets": 2,
+              "totalReps": 16,
+              "cue": "Mjuk knävinkel. Håll ryggen neutral och vänd när baksida lår stramar."
+            }
+          ],
+          "wod": {
+            "format": "AMRAP",
+            "name": "Baslinjen",
+            "minutes": 10,
+            "moves": [
+              "8 kettlebellsvingar",
+              "6 armhävningar",
+              "10 situps"
+            ],
+            "instructions": "Gör så många hela varv som möjligt på 10 min. Vila kort vid behov. Håll 7/10 i ansträngning. Upprepa vecka 1, 5 och 8 med samma vikt och övningsvarianter.",
+            "scale": "Välj lätt kettlebell eller gör höftlyft. Ta armhävningar mot bänk och korta situps.",
+            "benchmark": true
+          }
+        },
+        {
+          "name": "Bänkpress och överkropp",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min lätt rodd, 2 varv med 8 banddrag och 5 armhävningar mot bänk. Avsluta med två lätta set om 5 reps i bänkpress.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 26,
+            "coaching": "Utgå från vecka 3. Höj bara om tekniken håller och du har 2–3 repetitioner i reserv. Vila 2–3 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Bänkpress",
+              "sets": 4,
+              "totalReps": 16,
+              "cue": "Använd säkerhetsarmar eller passare. Sänk stången lugnt."
+            },
+            {
+              "name": "Chins",
+              "sets": 2,
+              "totalReps": 10,
+              "cue": "Använd gummiband eller byt till ringrodd."
+            },
+            {
+              "name": "Hantelrodd",
+              "sets": 2,
+              "totalReps": 32,
+              "cue": "8 per sida med stöd mot bänk."
+            }
+          ],
+          "wod": {
+            "format": "Rounds",
+            "name": "Kontrollerad press",
+            "minutes": 12,
+            "rounds": 3,
+            "moves": [
+              "6 lätta thrusters",
+              "8 hantelrodd totalt",
+              "150 m roddmaskin"
+            ],
+            "instructions": "Gör 3 jämna varv. Vila 60 s mellan varv. Sikta på 7/10 och avsluta senast efter 12 min.",
+            "scale": "Ersätt thrusters med knäböj och gör rodd med stöd mot bänk."
+          }
+        },
+        {
+          "name": "Kondition och cirkelträning",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "5 min gång eller lätt rodd. Gör 2 varv med 6 step-ups per ben, 6 höftlyft och 5 armhävningar mot bänk.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Kondition",
+            "mainMinutes": 23,
+            "coaching": "Håll 7/10 i ansträngning under intervallerna. Håll samma fart från första till sista. Avsluta med bärövning och bål."
+          },
+          "exercises": [
+            {
+              "name": "Roddmaskin",
+              "sets": 5,
+              "totalReps": null,
+              "cue": "120 s per intervall, vila 60 s. Logga varje arbetsperiod. Byt till rask gång vid behov."
+            },
+            {
+              "name": "Farmers walk",
+              "sets": 2,
+              "totalReps": null,
+              "cue": "Gå 30 m per set (0,03 km). Bär lätt med hög hållning. Vila 45 s."
+            },
+            {
+              "name": "Situps",
+              "sets": 2,
+              "totalReps": 20,
+              "cue": "Lugnt tempo. Gör korta situps vid behov. Vila 30 s."
+            }
+          ],
+          "wod": {
+            "format": "EMOM",
+            "name": "Fyra stationer",
+            "minutes": 12,
+            "moves": [
+              "30 s löpning",
+              "8 wall balls",
+              "20 m farmers walk",
+              "8 situps"
+            ],
+            "instructions": "Börja på ny minut och växla station i listans ordning. Upprepa 3 gånger. Jobba högst 40 s, vila resten av minuten. Sikta på 7/10.",
+            "scale": "Gå, sänk bollmålet, välj lätta vikter och gör korta situps."
+          }
+        },
+        {
+          "name": "Marklyft och helkropp",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min rask gång, 2 varv med 8 höftfällningar och 6 höftlyft. Avsluta med två lätta stegringsset om 4 marklyft.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 26,
+            "coaching": "Utgå från vecka 3. Höj bara om tekniken håller och du har 2–3 repetitioner i reserv. Vila 2–3 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Marklyft",
+              "sets": 4,
+              "totalReps": 12,
+              "cue": "Starta om från golvet mellan reps. Höj stången på block vid behov."
+            },
+            {
+              "name": "Militärpress",
+              "sets": 2,
+              "totalReps": 12,
+              "cue": "Spänn bålen. Välj lätta hantlar vid behov."
+            },
+            {
+              "name": "Utfall",
+              "sets": 2,
+              "totalReps": 20,
+              "cue": "Kliv bakåt, 5 per ben. Håll i ett stöd vid behov."
+            }
+          ],
+          "wod": {
+            "format": "For Time",
+            "name": "Tre steg",
+            "minutes": 12,
+            "rounds": 3,
+            "moves": [
+              "150 m löpning",
+              "8 wall balls",
+              "6 burpees"
+            ],
+            "instructions": "Gör 3 varv på tid med kontrollerad teknik. Vila vid behov. Bryt vid 12 min. Håll högst 7/10. Upprepa vecka 1, 5 och 8 med samma vikt och övningsvarianter.",
+            "scale": "Gå raskt, gör knäböj med lätt boll och kliv bakåt i burpees utan hopp.",
+            "benchmark": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vecka 6",
+      "focus": "Arbetskapacitet",
+      "sessions": [
+        {
+          "name": "Knäböj och benstyrka",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min cykel, 2 varv med 6 knäböj utan vikt och 4 utfall per ben. Avsluta med två lätta stegringsset om 5 knäböj.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 26,
+            "coaching": "Behåll vikten från vecka 5 om du klarar extra reps med 2–3 i reserv. Sänk annars ett steg. Vila 2–3 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Knäböj",
+              "sets": 4,
+              "totalReps": 20,
+              "cue": "Spänn bålen och håll hela foten i golvet."
+            },
+            {
+              "name": "Utfall",
+              "sets": 3,
+              "totalReps": 30,
+              "cue": "5 per ben, växla sida. Ta stöd vid behov."
+            },
+            {
+              "name": "Rumänska marklyft",
+              "sets": 3,
+              "totalReps": 24,
+              "cue": "Mjuk knävinkel. Håll ryggen neutral och vänd när baksida lår stramar."
+            }
+          ],
+          "wod": {
+            "format": "For Time",
+            "name": "Fyra varv",
+            "minutes": 14,
+            "rounds": 4,
+            "moves": [
+              "8 kettlebellsvingar",
+              "8 armhävningar",
+              "120 m roddmaskin"
+            ],
+            "instructions": "Gör 4 varv på tid med kontrollerad teknik. Vila vid behov. Bryt vid 14 min. Håll högst 7/10.",
+            "scale": "Byt svingar mot höftlyft och ta armhävningar mot bänk."
+          }
+        },
+        {
+          "name": "Bänkpress och överkropp",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min lätt rodd, 2 varv med 8 banddrag och 5 armhävningar mot bänk. Avsluta med två lätta set om 5 reps i bänkpress.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 26,
+            "coaching": "Behåll vikten från vecka 5 om du klarar extra reps med 2–3 i reserv. Sänk annars ett steg. Vila 2–3 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Bänkpress",
+              "sets": 4,
+              "totalReps": 20,
+              "cue": "Använd säkerhetsarmar eller passare. Sänk stången lugnt."
+            },
+            {
+              "name": "Chins",
+              "sets": 3,
+              "totalReps": 15,
+              "cue": "Använd gummiband eller byt till ringrodd."
+            },
+            {
+              "name": "Hantelrodd",
+              "sets": 3,
+              "totalReps": 48,
+              "cue": "8 per sida med stöd mot bänk."
+            }
+          ],
+          "wod": {
+            "format": "EMOM",
+            "name": "Jämnt tryck",
+            "minutes": 15,
+            "moves": [
+              "6 hantelryck totalt",
+              "8 step-ups totalt",
+              "6 burpees"
+            ],
+            "instructions": "Börja på ny minut och växla station i listans ordning. Upprepa 5 gånger. Jobba högst 40 s, vila resten av minuten. Sikta på 7/10.",
+            "scale": "Gör lätt hantelrodd, använd låg låda och kliv ut i burpees."
+          }
+        },
+        {
+          "name": "Kondition och cirkelträning",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "5 min gång eller lätt rodd. Gör 2 varv med 6 step-ups per ben, 6 höftlyft och 5 armhävningar mot bänk.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Kondition",
+            "mainMinutes": 25,
+            "coaching": "Håll 7/10 i ansträngning under intervallerna. Håll samma fart från första till sista. Avsluta med bärövning och bål."
+          },
+          "exercises": [
+            {
+              "name": "Löpning",
+              "sets": 6,
+              "totalReps": null,
+              "cue": "120 s per intervall, vila 45 s. Logga varje arbetsperiod. Byt till rask gång vid behov."
+            },
+            {
+              "name": "Farmers walk",
+              "sets": 3,
+              "totalReps": null,
+              "cue": "Gå 30 m per set (0,03 km). Bär lätt med hög hållning. Vila 45 s."
+            },
+            {
+              "name": "Situps",
+              "sets": 3,
+              "totalReps": 30,
+              "cue": "Lugnt tempo. Gör korta situps vid behov. Vila 30 s."
+            }
+          ],
+          "wod": {
+            "format": "Intervaller",
+            "name": "Växla tempo",
+            "minutes": 15,
+            "rounds": 12,
+            "workSeconds": 45,
+            "restSeconds": 30,
+            "moves": [
+              "Roddmaskin",
+              "Farmers walk",
+              "Utfall bakåt",
+              "Situps"
+            ],
+            "instructions": "Växla station efter varje intervall. Arbeta i 45 s, vila eller gå i 30 s. Håll 7/10 i alla 12 intervaller.",
+            "scale": "Sänk roddmotståndet, bär lätt och ta stöd i utfallen."
+          }
+        },
+        {
+          "name": "Marklyft och helkropp",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min rask gång, 2 varv med 8 höftfällningar och 6 höftlyft. Avsluta med två lätta stegringsset om 4 marklyft.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 26,
+            "coaching": "Behåll vikten från vecka 5 om du klarar extra reps med 2–3 i reserv. Sänk annars ett steg. Vila 2–3 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Marklyft",
+              "sets": 4,
+              "totalReps": 16,
+              "cue": "Starta om från golvet mellan reps. Höj stången på block vid behov."
+            },
+            {
+              "name": "Militärpress",
+              "sets": 3,
+              "totalReps": 18,
+              "cue": "Spänn bålen. Välj lätta hantlar vid behov."
+            },
+            {
+              "name": "Utfall",
+              "sets": 3,
+              "totalReps": 30,
+              "cue": "Kliv bakåt, 5 per ben. Håll i ett stöd vid behov."
+            }
+          ],
+          "wod": {
+            "format": "Rounds",
+            "name": "Stadig fart",
+            "minutes": 15,
+            "rounds": 4,
+            "moves": [
+              "100 m löpning",
+              "6 lätta pushpress",
+              "8 wall balls"
+            ],
+            "instructions": "Gör 4 jämna varv. Vila 60 s mellan varv. Sikta på 7/10 och avsluta senast efter 15 min.",
+            "scale": "Gå raskt, använd lätta hantlar och sänk bollmålet."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vecka 7",
+      "focus": "Utmanande träningsvecka",
+      "sessions": [
+        {
+          "name": "Knäböj och benstyrka",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min cykel, 2 varv med 6 knäböj utan vikt och 4 utfall per ben. Avsluta med två lätta stegringsset om 5 knäböj.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 26,
+            "coaching": "Jobba tungt men jämnt med 2 repetitioner i reserv. Höj högst 2 % om du har god marginal. Vila 2–3 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Knäböj",
+              "sets": 5,
+              "totalReps": 15,
+              "cue": "Spänn bålen och håll hela foten i golvet."
+            },
+            {
+              "name": "Frontböj",
+              "sets": 3,
+              "totalReps": 15,
+              "cue": "Lätt vikt, höga armbågar. Byt till goblet squat vid behov."
+            },
+            {
+              "name": "Rumänska marklyft",
+              "sets": 3,
+              "totalReps": 24,
+              "cue": "Mjuk knävinkel. Håll ryggen neutral och vänd när baksida lår stramar."
+            }
+          ],
+          "wod": {
+            "format": "AMRAP",
+            "name": "Kontrollerad utmaning",
+            "minutes": 12,
+            "moves": [
+              "5 box jumps, kliv ned",
+              "8 armhävningar",
+              "10 kettlebellsvingar"
+            ],
+            "instructions": "Gör så många hela varv som möjligt på 12 min. Vila kort vid behov. Håll 8/10 i ansträngning.",
+            "scale": "Gör låga step-ups, armhävningar mot bänk och höftlyft vid behov."
+          }
+        },
+        {
+          "name": "Bänkpress och överkropp",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min lätt rodd, 2 varv med 8 banddrag och 5 armhävningar mot bänk. Avsluta med två lätta set om 5 reps i bänkpress.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 26,
+            "coaching": "Jobba tungt men jämnt med 2 repetitioner i reserv. Höj högst 2 % om du har god marginal. Vila 2–3 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Bänkpress",
+              "sets": 5,
+              "totalReps": 15,
+              "cue": "Använd säkerhetsarmar eller passare. Sänk stången lugnt."
+            },
+            {
+              "name": "Chins",
+              "sets": 3,
+              "totalReps": 15,
+              "cue": "Använd gummiband eller byt till ringrodd."
+            },
+            {
+              "name": "Hantelrodd",
+              "sets": 3,
+              "totalReps": 48,
+              "cue": "8 per sida med stöd mot bänk."
+            }
+          ],
+          "wod": {
+            "format": "For Time",
+            "name": "Sista växeln",
+            "minutes": 14,
+            "rounds": 4,
+            "moves": [
+              "4 chins",
+              "6 lätta thrusters",
+              "150 m roddmaskin"
+            ],
+            "instructions": "Gör 4 varv på tid med kontrollerad teknik. Vila vid behov. Bryt vid 14 min. Håll högst 8/10.",
+            "scale": "Välj ringrodd eller gummiband och gör knäböj i stället för thrusters."
+          }
+        },
+        {
+          "name": "Kondition och cirkelträning",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "5 min gång eller lätt rodd. Gör 2 varv med 6 step-ups per ben, 6 höftlyft och 5 armhävningar mot bänk.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Kondition",
+            "mainMinutes": 24,
+            "coaching": "Håll 8/10 i ansträngning under intervallerna. Håll samma fart från första till sista. Avsluta med bärövning och bål."
+          },
+          "exercises": [
+            {
+              "name": "Roddmaskin",
+              "sets": 6,
+              "totalReps": null,
+              "cue": "120 s per intervall, vila 45 s. Logga varje arbetsperiod. Byt till rask gång vid behov."
+            },
+            {
+              "name": "Farmers walk",
+              "sets": 3,
+              "totalReps": null,
+              "cue": "Gå 30 m per set (0,03 km). Bär lätt med hög hållning. Vila 45 s."
+            },
+            {
+              "name": "Situps",
+              "sets": 3,
+              "totalReps": 30,
+              "cue": "Lugnt tempo. Gör korta situps vid behov. Vila 30 s."
+            }
+          ],
+          "wod": {
+            "format": "Intervaller",
+            "name": "Täta byten",
+            "minutes": 16,
+            "rounds": 16,
+            "workSeconds": 40,
+            "restSeconds": 20,
+            "moves": [
+              "Löpning",
+              "Hantelryck, växla arm",
+              "Farmers walk",
+              "Burpees"
+            ],
+            "instructions": "Växla station efter varje intervall. Arbeta i 40 s, vila eller gå i 20 s. Håll 8/10 i alla 16 intervaller.",
+            "scale": "Gå i uppförsbacke, byt ryck mot rodd, bär lätt och kliv ut i burpees."
+          }
+        },
+        {
+          "name": "Marklyft och helkropp",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min rask gång, 2 varv med 8 höftfällningar och 6 höftlyft. Avsluta med två lätta stegringsset om 4 marklyft.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 26,
+            "coaching": "Jobba tungt men jämnt med 2 repetitioner i reserv. Höj högst 2 % om du har god marginal. Vila 2–3 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Marklyft",
+              "sets": 5,
+              "totalReps": 15,
+              "cue": "Starta om från golvet mellan reps. Höj stången på block vid behov."
+            },
+            {
+              "name": "Militärpress",
+              "sets": 3,
+              "totalReps": 18,
+              "cue": "Spänn bålen. Välj lätta hantlar vid behov."
+            },
+            {
+              "name": "Utfall",
+              "sets": 3,
+              "totalReps": 30,
+              "cue": "Kliv bakåt, 5 per ben. Håll i ett stöd vid behov."
+            }
+          ],
+          "wod": {
+            "format": "EMOM",
+            "name": "Håll tekniken",
+            "minutes": 12,
+            "moves": [
+              "8 lätta wall balls",
+              "30 s roddmaskin",
+              "6 armhävningar"
+            ],
+            "instructions": "Börja på ny minut och växla station i listans ordning. Upprepa 4 gånger. Jobba högst 40 s, vila resten av minuten. Sikta på 7/10.",
+            "scale": "Sänk bollmålet och placera händerna mot en bänk."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vecka 8",
+      "focus": "Utvärdera och jämför",
+      "sessions": [
+        {
+          "name": "Knäböj och benstyrka",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min cykel, 2 varv med 6 knäböj utan vikt och 4 utfall per ben. Avsluta med två lätta stegringsset om 5 knäböj.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 23,
+            "coaching": "Upprepa vecka 1 med samma vikt. Jämför teknik och upplevd ansträngning. Lämna minst 3 reps i reserv. Vila 2 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Knäböj",
+              "sets": 3,
+              "totalReps": 18,
+              "cue": "Spänn bålen och håll hela foten i golvet."
+            },
+            {
+              "name": "Utfall",
+              "sets": 2,
+              "totalReps": 20,
+              "cue": "5 per ben, växla sida. Ta stöd vid behov."
+            },
+            {
+              "name": "Rumänska marklyft",
+              "sets": 2,
+              "totalReps": 16,
+              "cue": "Mjuk knävinkel. Håll ryggen neutral och vänd när baksida lår stramar."
+            }
+          ],
+          "wod": {
+            "format": "AMRAP",
+            "name": "Baslinjen",
+            "minutes": 10,
+            "moves": [
+              "8 kettlebellsvingar",
+              "6 armhävningar",
+              "10 situps"
+            ],
+            "instructions": "Gör så många hela varv som möjligt på 10 min. Vila kort vid behov. Håll 7/10 i ansträngning. Upprepa vecka 1, 5 och 8 med samma vikt och övningsvarianter.",
+            "scale": "Välj lätt kettlebell eller gör höftlyft. Ta armhävningar mot bänk och korta situps.",
+            "benchmark": true
+          }
+        },
+        {
+          "name": "Bänkpress och överkropp",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min lätt rodd, 2 varv med 8 banddrag och 5 armhävningar mot bänk. Avsluta med två lätta set om 5 reps i bänkpress.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 23,
+            "coaching": "Upprepa vecka 1 med samma vikt. Jämför teknik och upplevd ansträngning. Lämna minst 3 reps i reserv. Vila 2 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Bänkpress",
+              "sets": 3,
+              "totalReps": 18,
+              "cue": "Använd säkerhetsarmar eller passare. Sänk stången lugnt."
+            },
+            {
+              "name": "Chins",
+              "sets": 2,
+              "totalReps": 10,
+              "cue": "Använd gummiband eller byt till ringrodd."
+            },
+            {
+              "name": "Hantelrodd",
+              "sets": 2,
+              "totalReps": 32,
+              "cue": "8 per sida med stöd mot bänk."
+            }
+          ],
+          "wod": {
+            "format": "Rounds",
+            "name": "Avstämning",
+            "minutes": 12,
+            "rounds": 3,
+            "moves": [
+              "6 lätta pushpress",
+              "10 step-ups totalt",
+              "100 m roddmaskin"
+            ],
+            "instructions": "Gör 3 jämna varv. Vila 60 s mellan varv. Sikta på 6/10 och avsluta senast efter 12 min.",
+            "scale": "Använd lättare hantlar och en lägre låda."
+          }
+        },
+        {
+          "name": "Kondition och cirkelträning",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "5 min gång eller lätt rodd. Gör 2 varv med 6 step-ups per ben, 6 höftlyft och 5 armhävningar mot bänk.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Kondition",
+            "mainMinutes": 21,
+            "coaching": "Håll 6/10 i ansträngning under intervallerna. Håll samma fart från första till sista. Avsluta med bärövning och bål. Jämför roddsträckan med vecka 1."
+          },
+          "exercises": [
+            {
+              "name": "Roddmaskin",
+              "sets": 4,
+              "totalReps": null,
+              "cue": "120 s per intervall, vila 60 s. Logga varje arbetsperiod. Byt till rask gång vid behov."
+            },
+            {
+              "name": "Farmers walk",
+              "sets": 2,
+              "totalReps": null,
+              "cue": "Gå 30 m per set (0,03 km). Bär lätt med hög hållning. Vila 45 s."
+            },
+            {
+              "name": "Situps",
+              "sets": 2,
+              "totalReps": 20,
+              "cue": "Lugnt tempo. Gör korta situps vid behov. Vila 30 s."
+            }
+          ],
+          "wod": {
+            "format": "Intervaller",
+            "name": "Håll rytmen",
+            "minutes": 12,
+            "rounds": 12,
+            "workSeconds": 30,
+            "restSeconds": 30,
+            "moves": [
+              "Farmers walk med lätta hantlar",
+              "Step-ups i jämn takt",
+              "Situps"
+            ],
+            "instructions": "Växla station efter varje intervall. Arbeta i 30 s, vila eller gå i 30 s. Håll 6/10 i alla 12 intervaller.",
+            "scale": "Bär utan vikt, välj lägre steg och korta rörelsebanan i situps."
+          }
+        },
+        {
+          "name": "Marklyft och helkropp",
+          "guide": {
+            "warmupMinutes": 10,
+            "warmup": "3 min rask gång, 2 varv med 8 höftfällningar och 6 höftlyft. Avsluta med två lätta stegringsset om 4 marklyft.",
+            "transitionMinutes": 3,
+            "cooldownMinutes": 5,
+            "cooldown": "Gå lugnt och mjuka upp höfter, bröstrygg och axlar.",
+            "mainTitle": "Styrka",
+            "mainMinutes": 23,
+            "coaching": "Upprepa vecka 1 med samma vikt. Jämför teknik och upplevd ansträngning. Lämna minst 3 reps i reserv. Vila 2 min efter huvudlyftets set och 60–90 s i övrigt."
+          },
+          "exercises": [
+            {
+              "name": "Marklyft",
+              "sets": 3,
+              "totalReps": 15,
+              "cue": "Starta om från golvet mellan reps. Höj stången på block vid behov."
+            },
+            {
+              "name": "Militärpress",
+              "sets": 2,
+              "totalReps": 12,
+              "cue": "Spänn bålen. Välj lätta hantlar vid behov."
+            },
+            {
+              "name": "Utfall",
+              "sets": 2,
+              "totalReps": 20,
+              "cue": "Kliv bakåt, 5 per ben. Håll i ett stöd vid behov."
+            }
+          ],
+          "wod": {
+            "format": "For Time",
+            "name": "Tre steg",
+            "minutes": 12,
+            "rounds": 3,
+            "moves": [
+              "150 m löpning",
+              "8 wall balls",
+              "6 burpees"
+            ],
+            "instructions": "Gör 3 varv på tid med kontrollerad teknik. Vila vid behov. Bryt vid 12 min. Håll högst 7/10. Upprepa vecka 1, 5 och 8 med samma vikt och övningsvarianter.",
+            "scale": "Gå raskt, gör knäböj med lätt boll och kliv bakåt i burpees utan hopp.",
+            "benchmark": true
+          }
+        }
+      ]
+    }
+  ]
+}

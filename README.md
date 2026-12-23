@@ -1,4 +1,4 @@
-# FORMA v0.2.1
+# FORMA v0.3.0
 
 Fristående, mobilanpassad träningsapp med React, TypeScript och Vite. All användardata lagras i IndexedDB. Inga externa API:er, konton, molntjänster, webbtypsnitt eller analysverktyg används.
 
@@ -31,6 +31,19 @@ Vite hämtar versionsnumret från `package.json` och bygger in [versionshistorik
 
 ## Registrera och hantera pass
 
+### FORMA Strength & WOD
+
+Välj **Program → FORMA Strength & WOD**. Programmet har åtta veckor med fyra pass om cirka 45–60 minuter. Välj en vecka och öppna **Visa övningar och upplägg** för uppvärmning, set, vila, intensitet och enklare alternativ. Du kan även förhandsgranska upplägget i startdialogen. När du startar ett pass direkt från ett program som du ännu inte följer börjar du följa det vid bekräftelsen.
+
+Växla mellan styrka eller kondition och WOD i det pågående passet. Hela passets timer fortsätter medan blockets separata klocka går. Blockstart och räknade varv sparas lokalt. Välj **Starta WOD** och registrera utfört arbete.
+
+- **AMRAP** räknar ned. Tryck på +1 varv för varje helt varv.
+- **EMOM** visar minut, aktuell och kommande övning. Markera avklarade minuter. **Intervaller** växlar mellan arbete och vila.
+- **For Time** mäter tiden till målgång eller låter dig ange tiden manuellt. Om du når tidsgränsen anger du antalet hela varv.
+- **Rounds** visar tiden och antalet genomförda varv mot målet.
+
+Spara blockets resultat och avsluta sedan hela passet med bekräftelse. Anteckna gärna vikter och anpassningar när du sparar. Tidigare resultat för samma block visas i WOD-vyn och historiken. Upprepa Baslinjen och Tre steg i vecka 1, 5 och 8 under liknande förhållanden.
+
 ### Registrera löpning
 
 Välj **Starta ett pass → Registrera löpning** eller **Historik → Registrera löpning**. Ange kilometer med komma eller punkt och tid i hela timmar, minuter och sekunder. Tomma tidsfält räknas som noll. Minuter och sekunder ska vara 0–59. Snittempot visas i min/km, avrundat till närmaste sekund. Exempelvis ger 12,5 km på 01:02:30 ett tempo på 5:00 min/km.
@@ -51,7 +64,7 @@ Appen känner igen övningsnamnen ovan även i tidigare sparade program och påg
 
 Välj övning i menyn eller tryck på den i listan. **Övning 3 av 7** visar din position. Stapeln visar registrerade set upp till varje övnings mål. För övningar utan setmål räknas det första setet. I ett fritt pass ingår bara övningar som valts för passet eller har registrerade set. Timern räknar från den sparade starttiden och inkluderar tid i bakgrunden. Välj **Fortsätt passet** efter omladdning.
 
-Välj **Avbryt pass** för att kasta ett pågående pass. För ett sparat resultat väljer du **Historik → öppna passet → Ta bort pass**. Båda åtgärderna kräver bekräftelse och går inte att ångra. Mallar och övningar finns kvar. Statistik och rekord uppdateras. Ett borttaget programpass blir ogjort i just den omgång där det registrerades.
+Välj **Avbryt pass** för att kasta ett pågående pass. För ett sparat resultat väljer du **Historik → öppna passet → Ta bort pass**. Båda åtgärderna kräver bekräftelse och går inte att ångra. Mallar och övningar finns kvar. Statistik och rekord uppdateras. Ett programpass blir ogjort först när sista resultatet för samma pass i den omgången tas bort.
 
 IndexedDB och säkerhetskopior behåller formatversion 1. Löpning lagras i ett valfritt fält `running` med `distanceKm` och `durationSeconds`. Vald övning lagras i `currentExerciseId`. Äldre pass och säkerhetskopior fungerar utan de nya fälten.
 
@@ -79,9 +92,13 @@ Kontrollen analyserar inte paketens innehåll eller produktionsbundlen, verifier
 
 ## Träningsprogram
 
+Du kan välja valfri vecka och starta vilket pass som helst, även efter avslutad omgång. Nästa rekommendation är det första pass som saknar ett sparat resultat. Varje försök får en egen historikpost. Varje kombination av omgång, vecka och pass har högst en post i `completed`. Om det resultatet tas bort länkas posten till ett kvarvarande försök.
+
+Det nya inbyggda programmet finns i [FORMA_Strength_WOD_8_veckor.json](programs/FORMA_Strength_WOD_8_veckor.json). Veckor kan ha ett `focus`, pass en `guide` och ett `wod`-block och övningar en `cue`. Se `src/wod.ts` för format och validering. Fälten är valfria och både äldre programformat och säkerhetskopior med formatversion 1 stöds.
+
 Program använder samma IndexedDB-tillstånd och träningslogg som fria pass. Definitioner finns i `programs`, omgångar i `runs` och följda omgångar i `followedRunIds`. Vid läsning av äldre data blir omgången i `activeRunId` ett följt program. Pågående pass innehåller en kopia av planeringen och en referens till omgång, vecka och pass. Avslut sparar historik och progression i samma IndexedDB-transaktion.
 
-Programmen i projektets mapp `programs/` visas direkt under **Program → Välj program**. PPLUL (6 veckor, 30 pass) och FORMA Hybrid (6 veckor, 24 pass) ingår. Använd **Följ program** för att lägga till ett program under **Mina träningsprogram** på Översikt. Varje följt program har egen progression. Om du slutar följa ett program sparas omgången och återupptas när du följer det igen. Efter sista passet kan du välja att starta en ny omgång. Första gången du följer ett katalogprogram sparas dess definition tillsammans med omgången. Om katalogen har samma id eller innehåll visas den sparade versionen.
+Programmen i projektets mapp `programs/` visas direkt under **Program → Välj program**. PPLUL (6 veckor, 30 pass) och FORMA Hybrid (6 veckor, 24 pass) ingår tillsammans med FORMA Strength & WOD (8 veckor, 32 pass). Använd **Följ program** för att lägga till ett program under **Mina träningsprogram** på Översikt. Varje följt program har egen progression. Om du slutar följa ett program sparas omgången och återupptas när du följer det igen. Efter sista passet kan du välja att starta en ny omgång. Första gången du följer ett katalogprogram sparas dess definition tillsammans med omgången. Om katalogen har samma id eller innehåll visas den sparade versionen.
 
 Lägg till ett program i VS Code genom att skapa en JSON-fil direkt i `programs/`. Använd `examples/program.json` som mall. Exempelfilen ligger utanför katalogen och visas först om den kopieras dit. Ge programmet ett unikt och stabilt `id`, ett `name` och en ordnad lista `weeks`. Varje vecka har `name` och `sessions`, varje pass har `name` och `exercises`. Övningar har `name`, `sets`, `totalReps` och valfritt `repsPerSet`. Den uttryckliga fördelningen måste ha rätt antal set och summera till totalmålet. Gränserna är 104 veckor, 100 pass per vecka och 100 övningar per pass.
 

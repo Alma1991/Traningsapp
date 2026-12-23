@@ -67,6 +67,10 @@ export function removeSession(data: Data, target: Session): Data {
 
  const runs = data.runs.map(run => {
   if (run.id !== program.runId) return run;
+  if (!run.completed.some(c => c.sessionId === session.id)) return run;
+  const other = sessions.find(s => s.program?.runId === run.id && s.program.week === program.week && s.program.session === program.session);
+  if (other) return {...run, completed:run.completed.map(c => c.sessionId === session.id
+   ? {...c,sessionId:other.id,date:other.finished!} : c)};
   const { finished, ...rest } = run;
   return { ...rest, completed: run.completed.filter(c => c.sessionId !== session.id) };
  });

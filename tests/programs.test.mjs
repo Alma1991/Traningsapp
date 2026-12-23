@@ -68,7 +68,7 @@ test('förhandsvisning skapar inga pass och bekräftelse skyddar pågående pass
   assert.strictEqual(workouts.confirmWorkoutStart(started,{kind:'free'},'Fritt träningspass'),started);
  }
 });
-test('ett valfritt återstående programpass registreras på rätt vecka och kan inte startas igen',()=>{
+test('ett valfritt återstående programpass registreras på rätt vecka och kan startas igen',()=>{
  const before=p.followProgram(data(),'pplul-test');
  const position={week:1,session:0};
  const started=startLatest(before,position);
@@ -78,7 +78,12 @@ test('ett valfritt återstående programpass registreras på rätt vecka och kan
  const finished=p.finishSession(logged(started));
  assert.ok(storage.validate(finished));
  assert.equal(p.nextSession(finished.programs[0],finished.runs[0]).week,0);
- assert.throws(()=>startLatest(finished,position),/inte tillgängligt/);
+ const rerun=startLatest(finished,position);
+ assert.ok(storage.validate(rerun));
+ const repeated=p.finishSession(logged(rerun));
+ assert.equal(repeated.sessions.length,2);
+ assert.equal(repeated.runs[0].completed.length,1);
+ assert.ok(storage.validate(repeated));
  assert.throws(()=>startLatest(finished,{week:99,session:0}),/inte tillgängligt/);
 });
 test('skapa och redigera sparat pass bevarar id, tidigare historik och pågående pass',()=>{

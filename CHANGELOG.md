@@ -1,5 +1,12 @@
 # Versionshistorik för FORMA
 
+## v0.3.0 – Strength & WOD och fritt passval
+
+- FORMA Strength & WOD kombinerar styrka och kondition i 32 pass under åtta veckor.
+- Förhandsgranska och starta valfritt pass i alla program. Du kan köra om pass och följa flera program samtidigt.
+- Varje försök sparas i historiken. Ett pass räknas en gång per programomgång, oavsett hur många gånger du gör det.
+- Följ en separat WOD-timer för AMRAP, EMOM, For Time, fasta varv och intervaller. Jämför tidigare resultat för samma block.
+
 ## v0.2.1 – Tydligare träningspass
 
 - Texten är större och har bättre kontrast i passvyn, övningslistan och översikten.

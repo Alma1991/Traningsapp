@@ -1,25 +1,37 @@
 import type { Data, Exercise, Session, Template } from './storage';
 import { addActivity, type Activity } from './activities';
-import { finishSession, startProgramSession } from './programs';
+import { finishSession, followProgram, startProgramSession, type Program } from './programs';
 import type { ProgramLink } from './programs';
 
 const freeWorkoutName = 'Fritt träningspass';
-export type WorkoutSelection = {kind:'free'} | {kind:'saved'; templateId:string} | ({kind:'program'} & ProgramLink);
+export type WorkoutSelection = {kind:'free'} | {kind:'saved'; templateId:string} | ({kind:'program'} & ProgramLink)
+ | {kind:'catalog'; program:Program; week:number; session:number};
+
+export function selectedProgram(data: Data, selection: WorkoutSelection) {
+ if (selection.kind === 'catalog') return data.programs.find(p => p.id === selection.program.id) ?? selection.program;
+ if (selection.kind !== 'program') return;
+ const run = data.runs.find(r => r.id === selection.runId && data.followedRunIds.includes(r.id));
+ return data.programs.find(p => p.id === run?.programId);
+}
 
 export function workoutStartName(data: Data, selection: WorkoutSelection): string | undefined {
  if (selection.kind === 'free') return freeWorkoutName;
  if (selection.kind === 'saved') return data.templates.find(t => t.id === selection.templateId)?.name;
- const run = data.runs.find(r => r.id === selection.runId && data.followedRunIds.includes(r.id));
- const program = data.programs.find(p => p.id === run?.programId);
+ const program = selectedProgram(data, selection);
  const week = program?.weeks[selection.week];
  const session = week?.sessions[selection.session];
- if (!session || run?.completed.some(c => c.week === selection.week && c.session === selection.session)) return;
+ if (!session) return;
  return `${session.name} · ${program!.name}, ${week!.name}, pass ${selection.session+1}`;
 }
 
 export function confirmWorkoutStart(data: Data, selection: WorkoutSelection, displayedName: string): Data {
  if (data.active) return data;
  if (workoutStartName(data, selection) !== displayedName) throw new Error('Passet har ändrats. Välj det på nytt.');
+ if (selection.kind === 'catalog') {
+  const followed = followProgram(data,selection.program);
+  const run = followed.runs.find(r => r.programId === selection.program.id && followed.followedRunIds.includes(r.id))!;
+  return startProgramSession(followed,run.id,{week:selection.week,session:selection.session});
+ }
  if (selection.kind === 'program') {
   const {runId, week, session} = selection;
   return startProgramSession(data,runId,{week,session});

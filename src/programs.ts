@@ -1,6 +1,8 @@
 import type { Data, Session } from './storage';
-export type ProgramExercise = { name: string; sets: number; totalReps: number | null; repsPerSet?: number[] };
-export type Program = { id: string; name: string; weeks: { name: string; sessions: { name: string; exercises: ProgramExercise[]; roundsShownInSource?: number }[] }[] };
+import { validGuide, validWodPlan, validWod, type Guide, type WodPlan } from './wod';
+export type ProgramExercise = { name: string; sets: number; totalReps: number | null; repsPerSet?: number[]; cue?: string };
+export type ProgramSession = { name: string; exercises: ProgramExercise[]; roundsShownInSource?: number; guide?: Guide; wod?: WodPlan };
+export type Program = { id: string; name: string; weeks: { name: string; focus?: string; sessions: ProgramSession[] }[] };
 export type Run = { id: string; programId: string; started: string; completed: { week: number; session: number; sessionId: string; date: string }[]; finished?: string };
 export type ProgramLink = { runId: string; week: number; session: number };
 export type PlannedExercise = ProgramExercise & { exerciseId: string };
@@ -20,14 +22,18 @@ export function parseProgram(value: unknown): Program {
  if (!v || !text(v.id) || !text(v.name) || !Array.isArray(v.weeks) || !v.weeks.length || v.weeks.length > 104) fail('ange id, namn och 1–104 veckor');
  return {id:v.id.trim(),name:v.name.trim(),weeks:v.weeks.map((w,i)=>{
   if (!w || !text(w.name) || !Array.isArray(w.sessions) || !w.sessions.length || w.sessions.length > 100) fail(`vecka ${i+1} behöver namn och pass`);
-  return {name:w.name.trim(),sessions:w.sessions.map((s,j)=>{
+  if (w.focus !== undefined && !text(w.focus)) fail('ogiltigt veckofokus');
+  return {name:w.name.trim(),...(w.focus ? {focus:w.focus} : {}),sessions:w.sessions.map((s,j)=>{
    if (!s || !text(s.name) || !Array.isArray(s.exercises) || !s.exercises.length || s.exercises.length > 100) fail(`vecka ${i+1}, pass ${j+1} behöver namn och övningar`);
    if (s.roundsShownInSource !== undefined && !count(s.roundsShownInSource)) fail(`vecka ${i+1}, pass ${j+1} har ogiltigt varvantal`);
-   return {name:s.name.trim(),...(s.roundsShownInSource !== undefined ? {roundsShownInSource:s.roundsShownInSource} : {}),exercises:s.exercises.map((e,k)=>{
+   if (s.wod !== undefined && !validWodPlan(s.wod)) fail(`vecka ${i+1}, pass ${j+1} har ogiltig WOD`);
+   if (s.guide !== undefined && !validGuide(s.guide)) fail('ogiltiga passinstruktioner');
+   return {name:s.name.trim(),...(s.guide ? {guide:s.guide} : {}),...(s.wod ? {wod:s.wod} : {}),...(s.roundsShownInSource !== undefined ? {roundsShownInSource:s.roundsShownInSource} : {}),exercises:s.exercises.map((e,k)=>{
     const path=`vecka ${i+1}, pass ${j+1}, övning ${k+1}`;
     if (!e || !text(e.name) || !count(e.sets) || e.sets > 100 || (e.totalReps !== null && !count(e.totalReps))) fail(`${path}: ange namn, antal set och ett repetitionsmål eller null`);
     if (e.repsPerSet !== undefined && (!Array.isArray(e.repsPerSet) || e.repsPerSet.length !== e.sets || !e.repsPerSet.every(count) || e.repsPerSet.reduce((a,b)=>a+b,0)!==e.totalReps)) fail(`${path}: repsPerSet måste matcha antal set och totalReps`);
-    return {name:e.name.trim(),sets:e.sets,totalReps:e.totalReps,...(e.repsPerSet ? {repsPerSet:[...e.repsPerSet]} : {})};
+    if (e.cue !== undefined && !text(e.cue)) fail(path+' har ogiltig instruktion');
+    return {name:e.name.trim(),...(e.cue ? {cue:e.cue} : {}),sets:e.sets,totalReps:e.totalReps,...(e.repsPerSet ? {repsPerSet:[...e.repsPerSet]} : {})};
    })};
   })};
  })};
@@ -53,6 +59,7 @@ export function followProgram(d: Data, selection: string | Program, restart = fa
  const program = stored ?? (typeof selection === 'string' ? undefined : selection);
  if (!program) throw new Error('Programmet finns inte.');
  const current = d.runs.find(r => r.programId === programId && d.followedRunIds.includes(r.id));
+ if (current && restart && d.active?.program?.runId === current.id) throw new Error('Avsluta det pågående passet innan du startar en ny omgång.');
  if (current && (!restart || !current.finished)) return d;
  const previous = d.runs.filter(r => r.programId === programId).at(-1);
  if (previous && !restart) return {...d,followedRunIds:[...d.followedRunIds,previous.id]};
@@ -73,20 +80,25 @@ export function startProgramSession(d: Data, runId: string, position?: Pick<Prog
   workout: p.weeks[position.week]?.sessions[position.session],
  } : nextSession(p, run);
  if (!next) throw new Error('Programmet är färdigt. Starta en ny omgång.');
- if (!next.workout || run.completed.some(c => c.week === next.week && c.session === next.session)) {
+ if (!next.workout || !Number.isInteger(next.week) || !Number.isInteger(next.session)) {
   throw new Error('Programpasset är inte tillgängligt.');
  }
  const exercises=[...d.exercises];
  const planned=next.workout.exercises.map(e=>{let found=exercises.find(x=>x.name.toLocaleLowerCase()===e.name.toLocaleLowerCase());if(!found){found={id:crypto.randomUUID(),name:e.name};exercises.push(found);}return {...e,exerciseId:found.id};});
- const active: Session={id:crypto.randomUUID(),name:next.workout.name,started:new Date().toISOString(),sets:[],exerciseIds:planned.map(e=>e.exerciseId),planned,program:{runId:run.id,week:next.week,session:next.session}};
+ const active: Session={id:crypto.randomUUID(),name:next.workout.name,started:new Date().toISOString(),sets:[],exerciseIds:planned.map(e=>e.exerciseId),planned,
+  ...(next.workout.guide ? {guide:next.workout.guide} : {}),
+  ...(next.workout.wod ? {wod:{plan:next.workout.wod,count:0}} : {}),
+  program:{runId:run.id,week:next.week,session:next.session}};
  return {...d,exercises,active};
 }
 export function finishSession(d: Data, date=new Date().toISOString()): Data {
- if(!d.active || (!d.active.sets.length && !d.active.activities?.length)) throw new Error('Registrera minst ett set eller en aktivitet först.');
+ const wod = d.active?.wod;
+ if (wod && (!validWod(wod) || (wod.started && !wod.result))) throw new Error('Spara WOD-resultatet eller nollställ WOD först.');
+ if(!d.active || (!d.active.sets.length && !d.active.activities?.length && !wod?.result)) throw new Error('Registrera minst ett set eller en aktivitet först.');
  const s={...d.active,finished:date};
  const runs=d.runs.map(r=>{
   if(r.id!==s.program?.runId) return r;
-  if(r.completed.some(c=>c.week===s.program!.week && c.session===s.program!.session)) throw new Error('Passet är redan genomfört.');
+  if(r.completed.some(c=>c.week===s.program!.week && c.session===s.program!.session)) return r;
   const updated={...r,completed:[...r.completed,{week:s.program.week,session:s.program.session,sessionId:s.id,date}]};
   const p=d.programs.find(p=>p.id===r.programId)!;
   return nextSession(p,updated) ? updated : {...updated,finished:date};

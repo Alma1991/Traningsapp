@@ -1,4 +1,6 @@
-import { activityKind, activityTarget } from './activities';
+import { activityKind } from './activities';
+import { ProgramPreview } from './ProgramPreview';
+import { plannedMinutes } from './wod';
 import React, { useState } from 'react';
 import type { Data } from './storage';
 import { duplicate, followedPrograms, followProgram, parseProgram, totalSessions, unfollowProgram } from './programs';
@@ -47,21 +49,22 @@ export function ProgramPanel({data:d,busy,save,selected,select,requestStart}:{
  return <>
   <div className="eyebrow">TRÄNA I DITT TEMPO</div>
   <h1>Program<span>.</span></h1>
-  <p>Välj program och följ passen vecka för vecka, utan kalenderkrav.</p>
+  <p>Välj ett pass från valfri vecka. Du kan alltid göra om ett pass.</p>
   {error&&<p role="alert" className="message error">{error}</p>}
-  <section className="card">
+  <section className="card program-catalog">
    <h2>Välj program</h2>
    {programs.map(program=><div className="detail" key={program.id}>
     <span>{program.name}<small>{program.weeks.length} veckor · {totalSessions(program)} pass{followed.some(item=>item.program.id===program.id)?' · Följer':''}</small></span>
     <button className="secondary" aria-pressed={p?.id===program.id} aria-label={'Välj '+program.name} onClick={()=>{setError('');select(program.id);}}>Välj</button>
    </div>)}
   </section>
-  {p&&<section className="card">
+  {p&&<section className="card program-view" key={p.id}>
    <h2>{p.name}</h2>
-   <p>{p.weeks.length} veckor · {totalSessions(p)} pass</p>
+   <p>{p.weeks.length} veckor · {totalSessions(p)} pass{p.weeks[0]?.sessions[0].wod && ' · 45–60 min/pass'}</p>
+   {p.weeks[0]?.sessions[0].wod && <p>Fyra pass per vecka. Vila gärna efter pass 2 och 4. Välj vikter du behärskar, utan maxlyft. Ansträngning anges från 1 (mycket lätt) till 10 (maximalt).</p>}
    {current?<><p>Följer</p><ProgramProgress {...current}/>
     {next&&<button type="button" className="primary" disabled={busy} onClick={()=>requestStart({kind:'program',runId:current.run.id,week:next.week,session:next.session})}>Starta nästa pass →</button>}
-    {current.run.finished&&<button type="button" className="primary" disabled={busy} onClick={()=>followSelected(true)}>Starta ny omgång</button>}
+    {current.run.finished&&<button type="button" className="primary" disabled={busy||d.active?.program?.runId===current.run.id} onClick={()=>followSelected(true)}>Starta ny omgång</button>}
     <button type="button" className="text-button danger" disabled={busy||d.active?.program?.runId===current.run.id} onClick={()=>stopFollowing(current)}>Sluta följa</button>
     {d.active?.program?.runId===current.run.id&&<p>Avsluta eller kasta det pågående passet innan du slutar följa programmet.</p>}
    </>:<button type="button" className="primary" disabled={busy} onClick={()=>followSelected()}>Följ program</button>}
@@ -72,21 +75,32 @@ export function ProgramPanel({data:d,busy,save,selected,select,requestStart}:{
     const sets=exercises.reduce((sum,e)=>sum+e.sets,0);
     const reps=exercises.reduce((sum,e)=>sum+(e.totalReps??0),0);
     const allRepsKnown=exercises.every(e=>e.totalReps!==null);
-    return <details key={wi} open={wi===next?.week}>
-    <summary>{w.name} · {w.sessions.length} pass</summary>
-    <p>{sets} {hasActivities ? 'moment' : 'set'} · {allRepsKnown?`${reps} planerade reps totalt`:reps?`${reps} angivna reps (vissa mål saknas)`:'Inga repetitionsmål angivna'}</p>
+    const completed = viewedRun?.completed.filter(c=>c.week===wi).length ?? 0;
+    return <details className="program-week" key={wi} open={wi===(next?.week??0)}>
+    <summary>{w.name} · {completed} av {w.sessions.length} klara</summary>
+    {w.focus && <h3>{w.focus}</h3>}
+    {!w.sessions.some(s=>s.wod) && <p>{sets} {hasActivities ? 'moment' : 'set'} · {allRepsKnown?`${reps} planerade reps totalt`:reps?`${reps} angivna reps (vissa mål saknas)`:'Inga repetitionsmål angivna'}</p>}
     {w.sessions.map((s,si)=>{
      const done=viewedRun?.completed.find(c=>c.week===wi&&c.session===si);
-     return <div className="program-session" key={si}>
-      <h3>{done?'✓ ':wi===next?.week&&si===next.session?'Nästa: ':''}Pass {si+1} – {s.name}</h3>
-      {done&&<p>Genomfört {new Date(done.date).toLocaleDateString('sv-SE')}</p>}
-      {s.roundsShownInSource!==undefined&&<p>{s.roundsShownInSource} varv enligt källan · Målen visas som angivna.</p>}
-      <ol>{s.exercises.map((e,i)=>{
-       const kind = activityKind(e.name);
-       if (kind) return <li key={i}>{e.name} · {activityTarget(e.sets, kind)}</li>;
-       return <li key={i}>{e.name}: {e.sets} set, {e.totalReps===null?'repetitionsmål saknas':e.totalReps+' reps totalt'}{e.repsPerSet?' ('+e.repsPerSet.join(' / ')+')':e.totalReps!==null&&e.totalReps%e.sets?' · fördelning ej angiven':''}</li>;
-      })}</ol>
-     </div>;
+     const recommended = wi===next?.week && si===next.session;
+     const attempts = done ? d.sessions.filter(item=>item.program?.runId===viewedRun?.id && item.program?.week===wi && item.program.session===si) : [];
+     const selection: WorkoutSelection = current ? {kind:'program',runId:current.run.id,week:wi,session:si}
+      : {kind:'catalog',program:p,week:wi,session:si};
+     return <article className="program-session" key={si}>
+      <div className="session-state">
+       {done ? <strong>✓ Genomfört · {attempts.length} {attempts.length===1?'gång':'gånger'}</strong> : <span>Ej genomfört</span>}
+       {recommended && <strong>Nästa pass</strong>}
+      </div>
+      <h3>Pass {si+1} – {s.name}</h3>
+      {done && <p>Senast {new Date(attempts.at(-1)?.finished??done.date).toLocaleDateString('sv-SE')}</p>}
+      {s.wod && <p>{s.guide && <>Ca {plannedMinutes(s.guide,s.wod)} min · </>}{s.wod.format} · {s.wod.name}</p>}
+      <details className="session-preview">
+       <summary>Visa övningar och upplägg</summary>
+       <ProgramPreview session={s}/>
+      </details>
+      <button type="button" className={recommended?'primary':'secondary'} disabled={busy}
+       onClick={()=>requestStart(selection)}>{done?'Starta pass igen':'Starta pass'} →</button>
+     </article>;
     })}
    </details>;
    })}
